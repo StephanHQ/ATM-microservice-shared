@@ -1,0 +1,50 @@
+# The same as backtest_cctr_trader_sanity.toml from 2019-10 to the end of 2024 (H019, H024).
+# Takes about 90 minutes. Later data stays out: the fills of 2025 differ from all other years,
+# and 2026 is kept for a final test, see experiments/hypotheses.md.
+
+[instrument]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+product_type  = "inverse"
+
+[strategy]
+strategy_id   = "cctr_trader"
+tick_trend    = 22.0
+tick_reversal = 13.0
+label         = "cctr_trader_tr22x13"
+# Small, so that the account of 1 BTC lasts for all trades. $1 of result is 1 % of a trade.
+trade_size    = "100"
+risk_pct      = 0.0
+
+[data]
+catalog_path        = "/Volumes/ATM_project/nautilus_catalog"
+catalog_start_date  = "2019-10-01"
+start_date    = "2019-10-01"
+end_date      = "2024-12-31"
+model_funding = true
+chunk_days    = 7
+
+[output]
+redis_url = "redis://localhost:6379"
+csv_path  = "exports"   # relative paths start at the repo root
+
+[slippage]
+model        = "probabilistic"
+fixed_ticks  = 1
+prob_no_slip = 0.60
+prob_1_tick  = 0.30
+
+[latency]
+model            = "fixed"
+submit_to_ack_ms = 50
+ack_to_fill_ms   = 30
+
+[aggregator]
+session_kinds        = "DAILY,4H,RTH,GLOBEX"
+profile_interval_ms  = 30000
+price_tick           = 0.5
+
+[backtest]
+oms_type = "hedging"
+size_slippage_factor_per_100k = 0.5
+maintenance_margin_pct = 0.005
+liq_buffer_ticks       = 1.0

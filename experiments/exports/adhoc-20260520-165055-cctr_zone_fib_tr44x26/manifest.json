@@ -1,0 +1,34 @@
+{
+  "run_id": "adhoc-20260520-165055-cctr_zone_fib_tr44x26",
+  "strategy": "cctr_zone_fib",
+  "label": "cctr_zone_fib_tr44x26",
+  "strategy_version": "unrecorded",
+  "engine_version": "0.56.0",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "bars": "44x26",
+  "period_start": "2019-10-01",
+  "period_end": "2026-04-30",
+  "started_at": null,
+  "finished_at": "2026-05-20T16:50:55Z",
+  "stats": {
+    "total_pnl_usd": 52771.4812,
+    "round_trips": 3440,
+    "max_dd_usd": 32766.1604,
+    "max_dd_pct": 0.190804,
+    "calmar": 0.757921
+  },
+  "files": [
+    "cctr_zone_fib_tr44x26_2019-10-01_2026-04-30.csv",
+    "equity_cctr_zone_fib_tr44x26_2019-10-01_2026-04-30.csv",
+    "trade_entries_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2019-10-01_2026-04-30.csv",
+    "trade_exits_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2019-10-01_2026-04-30.csv",
+    "trade_partial_exits_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2019-10-01_2026-04-30.csv",
+    "trade_stats_by_label_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2019-10-01_2026-04-30.csv"
+  ],
+  "problems": [],
+  "config_path": null,
+  "config": null,
+  "note": "No trading fees were charged. 2025 data has far more and smaller fills than other years, see hypotheses.md. Commit 252f7f9 was checked out, with unknown edits",
+  "labelled_afterwards": "2026-12-19",
+  "state": "void"
+}

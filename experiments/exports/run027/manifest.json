@@ -1,0 +1,96 @@
+{
+  "bars": "1-MINUTE",
+  "config": {
+    "aggregator": {
+      "price_tick": 0.5,
+      "profile_interval_ms": 30000,
+      "session_kinds": "DAILY,4H,RTH,GLOBEX"
+    },
+    "backtest": {
+      "liq_buffer_ticks": 1.0,
+      "maintenance_margin_pct": 0.005,
+      "oms_type": "hedging",
+      "size_slippage_factor_per_100k": 0.5
+    },
+    "bar_strategy": {
+      "bar_aggregation": "MINUTE",
+      "bar_step": 1,
+      "census_path": "exports/sfp_census/sanity",
+      "instrument_id": "BTCUSD-INVERSE.BYBIT",
+      "label": "range_sfp_1m",
+      "params": {
+        "break_pct": 0.002,
+        "div_sources": [
+          "cvd",
+          "oi"
+        ],
+        "fallback_to_mid": true,
+        "sl_buf": 0.001,
+        "zigzag_depth": 10,
+        "zigzag_dev": 1.0
+      },
+      "price_precision": 1,
+      "strategy_id": "range_trading",
+      "trade_size": "100",
+      "with_tick_enrichment": true
+    },
+    "data": {
+      "catalog_path": "/Volumes/ATM_project/nautilus_catalog",
+      "catalog_start_date": "2019-10-01",
+      "chunk_days": 7,
+      "end_date": "2024-08-14",
+      "model_funding": true,
+      "start_date": "2024-08-01"
+    },
+    "instrument": {
+      "instrument_id": "BTCUSD-INVERSE.BYBIT",
+      "product_type": "inverse"
+    },
+    "latency": {
+      "ack_to_fill_ms": 30,
+      "model": "fixed",
+      "submit_to_ack_ms": 50
+    },
+    "slippage": {
+      "fixed_ticks": 1,
+      "model": "probabilistic",
+      "prob_1_tick": 0.3,
+      "prob_no_slip": 0.6
+    },
+    "strategy": {
+      "label": "unused_when_bar_strategy_set",
+      "strategy_id": "cctr",
+      "tick_reversal": 26.0,
+      "tick_trend": 44.0,
+      "trade_size": "100"
+    }
+  },
+  "config_path": "experiments/configs/run027.toml",
+  "engine_version": "0.60.0",
+  "files": [
+    "range_sfp_1m_2024-08-01_2024-08-14.csv",
+    "equity_range_sfp_1m_2024-08-01_2024-08-14.csv",
+    "trade_entries_range_sfp_1m_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_exits_range_sfp_1m_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_partial_exits_range_sfp_1m_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_stats_by_label_range_sfp_1m_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv"
+  ],
+  "finished_at": "2026-12-19T11:05:13Z",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "label": "range_sfp_1m",
+  "open_interest_readings": 3744,
+  "period_end": "2024-08-14",
+  "period_start": "2024-08-01",
+  "problems": [],
+  "run_id": "run027",
+  "started_at": "2026-12-19T11:05:02Z",
+  "stats": {
+    "calmar": -28.036143253784118,
+    "max_dd_pct": 0.00015786999999967133,
+    "max_dd_usd": 9.322012585,
+    "round_trips": 21,
+    "total_pnl_usd": -9.322012585
+  },
+  "strategy": "range_trading",
+  "strategy_version": "2026-12-19-e6a01b5"
+}

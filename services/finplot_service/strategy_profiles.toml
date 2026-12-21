@@ -1,0 +1,99 @@
+# Strategy view profiles — single source of truth for "how to look at a strategy".
+#
+# Each profile bundles the three controls that previously had to be set by hand
+# (candle source + interval + signal stream) so finplot can switch strategies in
+# one click, and so scripts/bt/view.sh knows which backtest reproduces it.
+#
+# Fields:
+#   candle_source  "trendreversal" (TR bars) | "nautilus" (time-based bars)
+#   interval       chart interval / stream suffix shown in the sidebar
+#                  (e.g. "44x26" for TR bars, "1m" for time-based)
+#   signal_label   the `label` field of the strategy's Redis signal stream;
+#                  must match `strategy_id` column finplot filters on
+#                  (signal:<iid>:<suffix>:<signal_label>)
+#   zones          true → overlay only this strategy's own zone (label == signal_label)
+#   pivots         which pivot:* overlays to show — matched by full display key
+#                  "<suffix>:<label>" OR by bare <label>. Omit to show all pivots.
+#   indicators     which indicator:* overlays to show — same matching rule.
+#                  Omit to show all indicators. Empty list [] = show none.
+#   config         backtest config that reproduces this profile (used by view.sh)
+#
+# Overlay filtering: a list that is PRESENT (even empty) restricts that overlay
+# type to the listed entries; an ABSENT key means "no filter" (show all).
+#
+# Adding a new strategy = add one [profiles.<name>] block below.
+
+[profiles.cctr_zone_fib_tr44x26]
+candle_source = "trendreversal"
+interval      = "44x26"
+signal_label  = "cctr_zone_fib_tr44x26"
+zones         = true        # shows only its own 44x26 zone-fib overlay
+pivots        = []          # clean TR view; add "<suffix>:<label>" entries to show pivots
+indicators    = []          # add e.g. "44x26:ema_20" if cctr publishes TR-basis indicators
+fib_zigzag    = true        # locally-computed fib-zigzag + divergence markers (cctr overlay)
+# cctr's real inputs: CVD/OI (config divergence_channels = ["cvd", "oi"]). Its zigzag
+# pivots + divergence render via the local fib_zigzag overlay above (the analytics
+# zigzag/divergence indicators are dead — GreptimeDB/SQL backend removed).
+user_indicators = [
+  { id = "cvd",           pane = "separate" },
+  { id = "open_interest", pane = "separate" },
+]
+config        = "config/backtest_zone_fib_sanity.toml"
+
+[profiles.cctr_trader_tr22x13]
+candle_source = "trendreversal"
+interval      = "22x13"
+signal_label  = "cctr_trader_tr22x13"
+zones         = false
+pivots        = []
+indicators    = []
+fib_zigzag    = false
+user_indicators = [
+  { id = "cvd", pane = "separate" },
+]
+config        = "config/backtest_cctr_trader_sanity.toml"
+
+[profiles.range_sfp_1m]
+candle_source = "nautilus"
+interval      = "1m"
+signal_label  = "range_sfp_1m"
+zones         = true        # sweep zones ON — required for the Phase-2 census spot-check
+                            # (redis_live_thread skips every zone: stream when false,
+                            #  so no SFP/DIV marker renders at all)
+pivots        = ["range_sfp_1m"]   # the strategy's zigzag pivots = the range lines
+indicators    = []          # no generic redis-live overlays (ema/vwap/rsi unused by strategy)
+fib_zigzag    = false       # cctr-only fib-pattern markers; off for range_sfp
+divergence    = true        # local divergence triangles (from CVD/OI) — range trades div
+zigzag_dev    = 1.0         # blue zigzag polyline (config zigzag_dev=1.0), always visible
+range_lines   = false       # lighter-blue raw range lines OFF (purple de-creeped version below)
+confirmed_range_lines = true # purple levels stepping only on confirmed zigzag pivots (main_high/low)
+sweep_first_touch = true     # end sweep_top/bot rays where price first returns to the level
+hide_sweep    = []          # level_descs to hide entirely (line + markers); [] shows all.
+                            # Was ["sweep_top"], which hid every bear sweep — the
+                            # Phase-2 spot-check has to see both directions.
+# Strategy's real inputs, auto-added on switch (config div_sources = ["cvd", "oi"]).
+# NOTE: the analytics zigzag_range/divergence indicators are dead (GreptimeDB/SQL
+# backend removed); the range is shown via the redis pivot stream above and
+# divergence via finplot's local computation (the `divergence` flag).
+user_indicators = [
+  { id = "cvd",           pane = "separate" },
+  { id = "open_interest", pane = "separate" },
+]
+config        = "config/backtest_range_sfp_sanity.toml"
+
+# Display-only debug view for the daily Volume-Profile context indicator.
+# Draws prior-day VAH/VAL/POC rays (each spanning its applied day) and a per-day
+# context scorecard text box. No strategy signals — pure market-structure
+# visualization. Data comes from DailyVolumeProfile in the Nautilus catalog
+# (scripts/write_daily_profiles.py), until the end of 2024.
+[profiles.daily_profile_debug]
+candle_source = "nautilus"
+interval      = "1m"
+signal_label  = "daily_profile_debug"
+zones         = false
+pivots        = []
+indicators    = []
+fib_zigzag    = false
+user_indicators = [
+  { id = "daily_profile", pane = "overlay", params = {} },
+]

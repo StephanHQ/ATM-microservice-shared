@@ -1,0 +1,32 @@
+{
+  "run_id": "run018",
+  "strategy": "cctr",
+  "label": "cctr_tr88x52",
+  "strategy_version": "2026-05-19-252f7f9-dirty",
+  "engine_version": "0.56.0",
+  "git_sha": "252f7f9",
+  "git_dirty": true,
+  "config_path": "experiments/configs/run018.toml",
+  "started_at": "2026-05-20T03:28:45Z",
+  "asset": "BTCUSD-INVERSE.BYBIT",
+  "period_start": "2025-01-01",
+  "period_end": "2026-04-30",
+  "pid": 27854,
+  "log_path": "/tmp/btc_2y_backtest/run018.log",
+  "state": "done",
+  "note": "H010 TR sweep 88x52 OOS",
+  "stats": {
+    "total_pnl_usd": 101155.1959,
+    "avg_winner_usd": 623.3892,
+    "avg_loser_usd": -1109.1797,
+    "expectancy_usd": 9.3506,
+    "round_trips": 10818,
+    "max_dd_usd": 87919.4102,
+    "max_dd_pct": 0.4096,
+    "cagr": 0.5301,
+    "calmar": 1.2941,
+    "mark_sl_exits": 4415,
+    "liquidations": 0
+  },
+  "archive_dir": "experiments/exports/run018"
+}

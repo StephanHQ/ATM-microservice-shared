@@ -1,0 +1,62 @@
+[instrument]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+product_type  = "inverse"
+
+# Mandatory section, but SKIPPED when [bar_strategy] is present (CctrStrategy not added).
+[strategy]
+strategy_id   = "cctr"
+tick_trend    = 44.0
+tick_reversal = 26.0
+label         = "unused_when_bar_strategy_set"
+trade_size    = "100"
+
+# OHLCV bar strategy: range_trading (SFP + divergence range fade) on engine-aggregated 1m bars.
+[bar_strategy]
+instrument_id        = "BTCUSD-INVERSE.BYBIT"
+bar_step             = 1
+bar_aggregation      = "MINUTE"
+strategy_id          = "range_trading"
+label                = "range_sfp_1m"
+trade_size           = "100"
+with_tick_enrichment = true   # feeds CVD/OBV/delta into bars (divergence needs it)
+price_precision      = 1
+params = { zigzag_dev = 1.0, zigzag_depth = 10, div_sources = ["cvd", "oi"], sl_buf = 0.001, break_pct = 0.002, fallback_to_mid = true }
+# Parquet sweep census (SfpSweepEvent) — the SFP program's primary research artifact.
+# MUST be a fresh, run-scoped dir: parquet writes are silently SKIPPED for files that
+# already exist (and say so only at info!, which RUST_LOG=warn drops), so reusing a
+# directory can quietly preserve a stale census. Never point this at catalog_path.
+census_path          = "/Volumes/ATM_project/atm-btc-research/outputs/sfp-probe/census"
+
+[data]
+catalog_path        = "/Volumes/ATM_project/atm-btc-research/discovery-catalog"
+catalog_start_date  = "2019-10-01"
+start_date    = "2024-08-01"
+end_date      = "2024-08-14"
+model_funding = true
+chunk_days    = 7
+
+[output]
+redis_url = "redis://127.0.0.1:16380/4"
+csv_path  = "/Volumes/ATM_project/atm-btc-research/outputs/sfp-probe"
+
+[slippage]
+model        = "probabilistic"
+fixed_ticks  = 1
+prob_no_slip = 0.60
+prob_1_tick  = 0.30
+
+[latency]
+model            = "fixed"
+submit_to_ack_ms = 50
+ack_to_fill_ms   = 30
+
+[aggregator]
+session_kinds        = "DAILY,4H,RTH,GLOBEX"
+profile_interval_ms  = 30000
+price_tick           = 0.5
+
+[backtest]
+oms_type = "hedging"
+size_slippage_factor_per_100k = 0.5
+maintenance_margin_pct = 0.005
+liq_buffer_ticks       = 1.0

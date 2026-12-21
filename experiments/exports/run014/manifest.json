@@ -1,0 +1,113 @@
+{
+  "run_id": "run014",
+  "strategy": "cctr",
+  "label": "cctr_tr44x26",
+  "strategy_version": "2026-05-19-252f7f9-dirty",
+  "engine_version": "0.56.0",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "bars": "44x26",
+  "period_start": "2019-10-01",
+  "period_end": "2026-04-30",
+  "started_at": "2026-05-19T20:26:40Z",
+  "finished_at": "2026-05-19T22:32:00Z",
+  "stats": {
+    "total_pnl_usd": 1378639.1965,
+    "round_trips": 52884,
+    "max_dd_usd": 98912.0222,
+    "max_dd_pct": 0.457978,
+    "calmar": 1.307645
+  },
+  "files": [
+    "cctr_tr44x26_2019-10-01_2026-04-30.csv",
+    "equity_cctr_tr44x26_2019-10-01_2026-04-30.csv",
+    "trade_entries_cctr_tr44x26_BTCUSD-INVERSE_BYBIT_2019-10-01_2026-04-30.csv",
+    "trade_exits_cctr_tr44x26_BTCUSD-INVERSE_BYBIT_2019-10-01_2026-04-30.csv",
+    "trade_partial_exits_cctr_tr44x26_BTCUSD-INVERSE_BYBIT_2019-10-01_2026-04-30.csv",
+    "trade_stats_by_label_cctr_tr44x26_BTCUSD-INVERSE_BYBIT_2019-10-01_2026-04-30.csv"
+  ],
+  "problems": [],
+  "config_path": "experiments/configs/run014.toml",
+  "config": {
+    "instrument": {
+      "instrument_id": "BTCUSD-INVERSE.BYBIT",
+      "product_type": "inverse"
+    },
+    "strategy": {
+      "strategy_id": "cctr",
+      "tick_trend": 44.0,
+      "tick_reversal": 26.0,
+      "label": "cctr_tr44x26",
+      "trade_size": "100",
+      "risk_pct": 0.01,
+      "params": {
+        "zigzag_threshold": 5.0,
+        "zigzag_depth": 10,
+        "sl_atr_mult": 1.5,
+        "skip_long_hours": [
+          2,
+          10,
+          11,
+          12,
+          14,
+          15,
+          17
+        ],
+        "skip_short_hours": [
+          7,
+          8,
+          10,
+          11,
+          15,
+          17
+        ],
+        "acr_crash_ratio": 0.5
+      },
+      "execution": {
+        "algorithm": "market",
+        "twap_slices": 5,
+        "twap_interval_secs": 6
+      },
+      "circuit_breaker": {
+        "max_consecutive_losses": 10,
+        "max_daily_loss_usd": 100000,
+        "max_trades_per_day": 500
+      }
+    },
+    "data": {
+      "catalog_path": "/Volumes/ATM_project/nautilus_catalog",
+      "catalog_start_date": "2019-10-01",
+      "start_date": "2019-10-01",
+      "end_date": "2026-04-30",
+      "model_funding": true,
+      "chunk_days": 7
+    },
+    "slippage": {
+      "model": "probabilistic",
+      "fixed_ticks": 1,
+      "prob_no_slip": 0.6,
+      "prob_1_tick": 0.3
+    },
+    "latency": {
+      "model": "fixed",
+      "submit_to_ack_ms": 50,
+      "ack_to_fill_ms": 30,
+      "jitter_mu": 3.9,
+      "jitter_sigma": 0.6,
+      "jitter_seed": 12345
+    },
+    "aggregator": {
+      "session_kinds": "DAILY,4H,RTH,GLOBEX",
+      "profile_interval_ms": 30000,
+      "price_tick": 0.5
+    },
+    "backtest": {
+      "oms_type": "hedging",
+      "size_slippage_factor_per_100k": 0.5,
+      "maintenance_margin_pct": 0.005,
+      "liq_buffer_ticks": 1.0
+    }
+  },
+  "note": "No trading fees were charged. 2025 data has far more and smaller fills than other years, see hypotheses.md",
+  "labelled_afterwards": "2026-12-19",
+  "state": "void"
+}

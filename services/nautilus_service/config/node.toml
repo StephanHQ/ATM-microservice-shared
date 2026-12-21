@@ -1,0 +1,558 @@
+# NautilusTrader node runtime configuration.
+# Env vars BYBIT_API_KEY / BYBIT_API_SECRET override [bybit] fields.
+
+[bybit]
+symbols       = ["BTCUSD"]
+product_type  = "inverse"   # "inverse" | "linear" | "spot"
+is_testnet    = false
+# L2 order book: [[actors.order_book]] uses subscribe_book_at_interval which the data engine
+# routes internally as an L2_MBP SubscribeBookDeltas(depth=50) command to the Bybit client.
+# Valid Bybit subscription depths: 1, 50, 200, 500.  The `depth` field in actor config is the
+# computation depth (top-N levels summed for bid_vol/ask_vol), not the exchange subscription depth.
+
+# Bar timeframes to subscribe to (NautilusTrader BarSpecification step x aggregation).
+# Format: "{step}-{aggregation}" where aggregation is MINUTE / HOUR / DAY / RENKO.
+[[bybit.bar_types]]
+step = 1
+aggregation = "MINUTE"
+
+[[bybit.bar_types]]
+step = 5
+aggregation = "MINUTE"
+
+[[bybit.bar_types]]
+step = 15
+aggregation = "MINUTE"
+
+[[bybit.bar_types]]
+step = 1
+aggregation = "HOUR"
+
+[redis]
+host = "redis"
+port = 6379
+streams_prefix = "nautilus"  # Redis stream key prefix
+
+[catalog]
+path       = "/data/catalog"  # ParquetDataCatalog path inside container
+bootstrap  = true             # auto-download missing historical days on startup
+price_prec = 1                # BTCUSD inverse price decimal places
+size_prec  = 0                # BTCUSD inverse size decimal places
+
+[logging]
+level = "INFO"
+level_file = "DEBUG"
+log_colors = false
+
+[node]
+trader_id = "ATM-001"
+instance_id = ""             # leave blank for auto-generated UUID
+
+# ── Execution engine reconciliation (set explicitly in main.rs) ───────────────
+# reconciliation                    = true        — compare local cache vs exchange on startup
+# reconciliation_lookback_mins      = 1440        — 24 h window for fills/orders to reconcile
+# reconciliation_startup_delay_secs = 10          — wait for WS feeds to stabilise first
+# inflight_check_threshold_ms       = 5000        — orders without ack after 5 s are flagged
+# open_check_interval_secs          = 30          — re-verify open orders every 30 s
+
+[risk]
+max_order_submit_rate      = 10       # orders per second
+max_order_modify_rate      = 10       # orders per second
+max_notional_per_order_usd = 100000.0 # USD notional cap per order (applied per symbol)
+max_position_per_instrument = 10000   # contract count — stored for reference; not wired to NT risk engine directly
+bypass_in_backtest         = true
+
+# ── Order book snapshot actor ─────────────────────────────────────────────────
+# Subscribes to L2_MBP order book via subscribe_book_at_interval (100ms snapshots).
+# Publishes top-N level metrics to:
+#   - watch channel: consumed in-process by CctrStrategy for L2 absorption detection
+#   - Redis stream book:snapshot:{instrument_id}: for external dashboards (≤max_publish_hz)
+# depth: top-N levels to sum for bid_vol/ask_vol (computation only; exchange always at 50).
+# Disable by removing this block — CctrStrategy falls back to candle-delta absorption logic.
+
+[[actors.order_book]]
+instrument_id  = "BTCUSD-INVERSE.BYBIT"
+depth          = 10     # top-N levels for bid_vol/ask_vol computation
+max_publish_hz = 10     # Redis publish rate cap
+
+# ── Tick fanout ───────────────────────────────────────────────────────────────
+# Parses each TradeTick once (price, size, aggressor side) and distributes the
+# result to downstream actors via a watch channel, eliminating duplicate parsing
+# at ~5 000 ticks/sec. Must appear as the FIRST [[actors.*]] block so that
+# TickFanoutActor is registered before all trade-tick consumers.
+
+[[actors.tick_fanout]]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+
+# ── Session template ──────────────────────────────────────────────────────────
+# Publishes SessionSnapshot (5m/10m ACR + session open/high/low) on every
+# 5-min bucket boundary. Consumed by CctrStrategy via on_data.
+
+[[actors.session_template]]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+session_hours = 24
+acr_period    = 14
+
+# ── Batch 3 actors ────────────────────────────────────────────────────────────
+
+[[actors.cvd_obv]]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+interval_ms   = 60_000       # 1-minute CVD/OBV buckets
+
+[[actors.market_profile]]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+interval_ms   = 86_400_000   # daily market profile
+price_tick    = 0.5          # BTCUSD inverse price grid
+
+[[actors.market_profile]]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+interval_ms   = 14_400_000   # 4-hour market profile
+price_tick    = 0.5
+
+[[actors.trend_reversal]]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+tick_trend    = 50.0
+tick_reversal = 50.0
+
+# ── Batch 4: Indicator actors ─────────────────────────────────────────────────
+# Stream keys: indicator:{instrument_id}:{step}-{AGGREGATION}:{label}
+
+[[actors.indicator]]
+instrument_id   = "BTCUSD-INVERSE.BYBIT"
+bar_step        = 1
+bar_aggregation = "MINUTE"
+indicators = [
+    { name = "ema",  label = "ema_20",  params = { period = 20 } },
+    { name = "ema",  label = "ema_50",  params = { period = 50 } },
+    { name = "ema",  label = "ema_200", params = { period = 200 } },
+    { name = "rsi",  label = "rsi_14",  params = { period = 14 } },
+    { name = "vwap", label = "vwap",    params = {} },
+]
+
+[[actors.indicator]]
+instrument_id   = "BTCUSD-INVERSE.BYBIT"
+bar_step        = 1
+bar_aggregation = "HOUR"
+indicators = [
+    { name = "ema",  label = "ema_20", params = { period = 20 } },
+    { name = "ema",  label = "ema_50", params = { period = 50 } },
+    { name = "vwap", label = "vwap",   params = {} },
+]
+
+[[actors.indicator]]
+instrument_id   = "BTCUSD-INVERSE.BYBIT"
+bar_step        = 1
+bar_aggregation = "DAY"
+indicators = [
+    { name = "ema",  label = "ema_20",  params = { period = 20 } },
+    { name = "ema",  label = "ema_50",  params = { period = 50 } },
+    { name = "ema",  label = "ema_200", params = { period = 200 } },
+    { name = "vwap", label = "vwap",    params = {} },
+]
+
+# ── Batch 4: Pivot indicator actors ───────────────────────────────────────────
+# Stream keys: pivot:{instrument_id}:{step}-{AGGREGATION}:{label}
+
+[[actors.pivot_indicator]]
+instrument_id    = "BTCUSD-INVERSE.BYBIT"
+bar_step         = 1
+bar_aggregation  = "MINUTE"
+indicator_name   = "zigzag"
+label            = "zigzag_5pct"
+params           = { dev_threshold = 5.0, depth = 10 }
+
+[[actors.pivot_indicator]]
+instrument_id    = "BTCUSD-INVERSE.BYBIT"
+bar_step         = 1
+bar_aggregation  = "HOUR"
+indicator_name   = "zigzag"
+label            = "zigzag_5pct"
+params           = { dev_threshold = 5.0, depth = 10 }
+
+# ── Batch 6: Bar publisher actors ─────────────────────────────────────────────
+# Stream keys: bar:{instrument_id}:{step}-{AGGREGATION}
+# Consumed by finplot_service when candle_source = "nautilus".
+
+[[actors.bar_publisher]]
+instrument_id   = "BTCUSD-INVERSE.BYBIT"
+bar_step        = 1
+bar_aggregation = "MINUTE"
+
+[[actors.bar_publisher]]
+instrument_id   = "BTCUSD-INVERSE.BYBIT"
+bar_step        = 5
+bar_aggregation = "MINUTE"
+
+[[actors.bar_publisher]]
+instrument_id   = "BTCUSD-INVERSE.BYBIT"
+bar_step        = 15
+bar_aggregation = "MINUTE"
+
+[[actors.bar_publisher]]
+instrument_id   = "BTCUSD-INVERSE.BYBIT"
+bar_step        = 1
+bar_aggregation = "HOUR"
+
+# ── Batch 5: Strategy actors ──────────────────────────────────────────────────
+# Stream keys: signal:{instrument_id}:{step}-{AGGREGATION}:{label}
+# Uncomment and configure when a strategy is registered in strategy_core.
+
+# [[actors.strategy]]
+# instrument_id   = "BTCUSD-INVERSE.BYBIT"
+# bar_step        = 1
+# bar_aggregation = "MINUTE"
+# strategy_id     = "cctr"
+# label           = "cctr_1m"
+# params          = { zigzag_threshold = 5.0, zigzag_depth = 10 }
+
+# ── Native NautilusTrader CCTR strategy (Strategy trait + submit_order) ───────
+# Signal stream key: signal:{instrument_id}:{tick_trend:.0}x{tick_reversal:.0}:{label}
+# Also submits orders via NautilusTrader execution (live) / BacktestEngine (backtest).
+# trade_size: contract quantity (inverse: USD contracts; 100 = $100 notional).
+
+# [[actors.cctr_tr]]
+# instrument_id  = "BTCUSD-INVERSE.BYBIT"
+# strategy_id    = "cctr"
+# tick_trend     = 44.0
+# tick_reversal  = 26.0
+# label          = "cctr_tr44x26"
+# trade_size     = "100"
+# params         = { zigzag_threshold = 5.0, zigzag_depth = 10 }
+# [actors.cctr_tr.execution]
+# algorithm          = "market"   # "market" (default) or "twap"
+# twap_slices        = 5          # number of equal-size slices
+# twap_interval_secs = 6          # seconds between slices
+
+# ── Trend-reversal strategy actors ────────────────────────────────────────────
+# DEPRECATED: [[actors.tr_strategy]] / TrStrategyActor is superseded by
+# [[actors.cctr_tr]] with `submit_orders = false`. Migrate when convenient.
+# Replacement example:
+#   [[actors.cctr_tr]]
+#   instrument_id  = "BTCUSD-INVERSE.BYBIT"
+#   strategy_id    = "cctr"
+#   tick_trend     = 44.0
+#   tick_reversal  = 26.0
+#   label          = "cctr_tr44x26"
+#   trade_size     = "100"
+#   submit_orders  = false
+#   params         = { zigzag_threshold = 5.0, zigzag_depth = 10 }
+
+[[actors.tr_strategy]]
+instrument_id  = "BTCUSD-INVERSE.BYBIT"
+tick_trend     = 44.0
+tick_reversal  = 26.0
+strategy_id    = "cctr"
+label          = "cctr_tr44x26"
+params         = { zigzag_threshold = 5.0, zigzag_depth = 10 }
+
+# ── Bar-order strategies (BarOrderStrategy: Strategy trait + submit_order) ────
+# Generic OHLCV-bar strategies with native Nautilus order execution.
+# Signal stream key: signal:{instrument_id}:{step}-{AGGREGATION}:{label}
+# trade_size: contract quantity (inverse: USD; 100 = $100 notional).
+# with_tick_enrichment: subscribe to trade ticks to enrich CVD/delta/buy-sell vol
+#   (needed for range_trading; optional for divergence_test).
+
+# [[actors.bar_strategy]]
+# instrument_id        = "BTCUSD-INVERSE.BYBIT"
+# bar_step             = 1
+# bar_aggregation      = "MINUTE"
+# strategy_id          = "ema_cross"
+# label                = "ema_12_26"
+# trade_size           = "100"
+# params               = { fast_period = 12, slow_period = 26 }
+
+# [[actors.bar_strategy]]
+# instrument_id        = "BTCUSD-INVERSE.BYBIT"
+# bar_step             = 1
+# bar_aggregation      = "MINUTE"
+# strategy_id          = "rsi_reversal"
+# label                = "rsi_14"
+# trade_size           = "100"
+# params               = { period = 14, oversold = 30.0, overbought = 70.0 }
+
+# [[actors.bar_strategy]]
+# instrument_id        = "BTCUSD-INVERSE.BYBIT"
+# bar_step             = 1
+# bar_aggregation      = "MINUTE"
+# strategy_id          = "pivot_breakout"
+# label                = "pivot_bk_10"
+# trade_size           = "100"
+# params               = { lookback = 10 }
+
+# [[actors.bar_strategy]]
+# instrument_id        = "BTCUSD-INVERSE.BYBIT"
+# bar_step             = 1
+# bar_aggregation      = "MINUTE"
+# strategy_id          = "range_trading"
+# label                = "range_1m"
+# trade_size           = "100"
+# with_tick_enrichment = true
+# params               = { zigzag_dev = 1.0, zigzag_depth = 10 }
+
+# [[actors.bar_strategy]]
+# instrument_id        = "BTCUSD-INVERSE.BYBIT"
+# bar_step             = 1
+# bar_aggregation      = "MINUTE"
+# strategy_id          = "divergence_test"
+# label                = "div_cvd"
+# trade_size           = "100"
+# with_tick_enrichment = true
+# params               = { source = "cvd", mode = "confirmed" }
+
+# ── Batch 7: Portfolio statistics actor ───────────────────────────────────────
+# Subscribes to OrderFilled events, tracks round-trip PnL from inverse perpetual
+# fills, and publishes stats to Redis stream portfolio:stats:{instrument_id}.
+# Stream key: portfolio:stats:{instrument_id}
+
+[[actors.portfolio_stats]]
+instrument_id      = "BTCUSD-INVERSE.BYBIT"
+# strategy_id omitted → subscribes to all position events for this instrument.
+# To filter a specific strategy, provide the full StrategyId with a dash, e.g.:
+# strategy_id = "CctrStrategy-BTCUSD-INVERSE.BYBIT-44x26-cctr_tr44x26"
+publish_interval_s = 60       # publish stats at most once per minute
+
+# ── Risk guard (kill switch / circuit breakers) ───────────────────────────────
+# Subscribes to fills, tracks daily P&L, consecutive losses, position count,
+# and trade frequency. Trips a kill switch and closes all positions on breach.
+# Reset by publishing any message to Redis channel "risk_guard:reset".
+
+[[actors.risk_guard]]
+instrument_ids           = ["BTCUSD-INVERSE.BYBIT"]
+max_daily_loss_btc       = 0.01
+max_daily_loss_usd       = 1000.0
+max_concurrent_positions = 1
+max_consecutive_losses   = 5
+max_trades_per_day       = 50
+
+# ── Bracket watchdog ─────────────────────────────────────────────────────────
+# Checks every check_interval_s that each open position has exactly one
+# reduce_only stop (SL) and one reduce_only limit (TP) order.  If fewer than 2
+# are found: alerts to Redis stream "bracket_watchdog:naked_position" (when
+# auto_repair=false) or submits replacement SL/TP orders at entry±pct (when
+# auto_repair=true).  Also cancels dangling reduce_only orders with no position
+# after orphan_cancel_grace_s.  Publishes bracket-completeness latency to
+# "bracket_watchdog:metrics".
+
+# [[actors.bracket_watchdog]]
+# instrument_ids         = ["BTCUSD-INVERSE.BYBIT"]
+# check_interval_s       = 30
+# auto_repair            = false
+# emergency_sl_pct       = 0.005
+# emergency_tp_pct       = 0.01
+# orphan_cancel_grace_s  = 60
+
+# ── Section A: live-only safety actors ────────────────────────────────────────
+# These three actors are NEW (Section A of the deployment-hardening plan).
+# They run during live mode only; backtest_runner ignores them.
+
+# WebSocket silence watchdog (A2).
+#   - silence_warn_secs:      log a warn + publish ws_watchdog:silence alert
+#   - silence_reconnect_secs: process::exit(2) → systemd restarts us
+# [[actors.ws_watchdog]]
+# instrument_ids        = ["BTCUSD-INVERSE.BYBIT"]
+# check_interval_s      = 30
+# silence_warn_secs     = 60
+# silence_reconnect_secs = 180
+
+# Position reconciliation alarm (A3).
+#   Polls cache.positions_open() vs Bybit /v5/position/list every
+#   reconcile_interval_secs; trips kill switch (manual reset required) if
+#   |cache_qty - broker_qty| / max(|cache_qty|,|broker_qty|) > reconcile_alarm_pct.
+#   Tied into the shared kill-switch via RiskGuardActor.
+# (Configured inside [[actors.risk_guard]] below — fields:
+#   reconcile_interval_secs, reconcile_alarm_pct.)
+
+# Cold-wallet sweeper (A4).
+#   Requires manual Bybit setup first:
+#     1. Whitelist cold_address in Account → Withdraw → Address Management.
+#     2. Create a separate API key with ONLY Withdraw permission + IP allow-list,
+#        export as COLD_WALLET_API_KEY / COLD_WALLET_API_SECRET env vars.
+#   With enabled=false (default), the actor still runs but only logs/publishes
+#   `cold_wallet:sweep` dry-run events so operators can verify cadence + amounts.
+# [[actors.cold_wallet]]
+# enabled                  = false
+# cold_address             = "bc1qREPLACE_WITH_WHITELISTED_ADDR"
+# chain                    = "BTC"
+# working_capital_btc      = 2.0      # = 2 × max_position_size_btc
+# min_sweep_threshold_btc  = 0.05
+# sweep_interval_days      = 7
+
+# ── Section B: portfolio-level kill rules (extends risk_guard above) ─────────
+# These fields belong INSIDE the existing [[actors.risk_guard]] block; shown
+# here as a comment-only reference so they aren't accidentally duplicated.
+#   max_account_drawdown_pct        = 0.15    # B1: halt at 15% account DD, manual reset
+#   drawdown_requires_manual_reset  = true
+#   max_daily_loss_pct_of_equity    = 0.03    # B2: 3% daily loss, auto-reset on UTC rollover
+#   max_position_pct_of_equity      = 0.05    # B3: clamp entry qty to 5% of equity
+#   max_gross_exposure_pct          = 0.50    # B4: skip entry if gross > 50% of equity
+#   margin_check_interval_secs      = 60      # B5: poll account margin every 60s
+#   margin_force_close_threshold_pct = 0.80   #     if equity/IM < 80%, force-close 20% of biggest
+#   margin_force_close_size_pct     = 0.20
+#   reconcile_interval_secs         = 60      # A3: poll position reconciliation every 60s
+#   reconcile_alarm_pct             = 0.001   #     0.1% mismatch trips kill switch
+
+# ── Section C: 5-pair multi-asset rollout (commented; enable per-pair) ───────
+# Each pair below mirrors the BTCUSD-INVERSE block set above. Before enabling
+# any one of them in live trading:
+#   1. Ingest historical catalog data for the pair (catalog_builder).
+#   2. Run a backtest with the new product_type ("linear" for USDT pairs)
+#      and tune tick_trend / tick_reversal / sl_atr_mult / max_daily_loss_usd.
+#   3. Validate walk-forward — the 44×26 numbers were tuned on BTC.
+#   4. Add the pair's instrument_id to [[actors.risk_guard]].instrument_ids
+#      and to [[actors.ws_watchdog]].instrument_ids.
+#   5. Uncomment the pair's block here and restart the node.
+#
+# Position-sizing math automatically branches on `product_type` in the
+# CctrStrategy: "inverse" uses balance_BTC × risk_pct × entry² / sl_dist;
+# "linear" uses balance_USDT × risk_pct / sl_dist.
+
+# ───── ETHUSD-INVERSE.BYBIT (inverse perpetual, USD-margined in ETH) ──────
+# [[actors.order_book]]
+# instrument_id  = "ETHUSD-INVERSE.BYBIT"
+# depth          = 10
+# max_publish_hz = 10
+# [[actors.tick_fanout]]
+# instrument_id = "ETHUSD-INVERSE.BYBIT"
+# [[actors.cvd_obv]]
+# instrument_id = "ETHUSD-INVERSE.BYBIT"
+# interval_ms   = 60_000
+# [[actors.market_profile]]
+# instrument_id = "ETHUSD-INVERSE.BYBIT"
+# interval_ms   = 86_400_000
+# price_tick    = 0.05
+# [[actors.trend_reversal]]
+# instrument_id = "ETHUSD-INVERSE.BYBIT"
+# tick_trend    = 44.0    # retune per pair
+# tick_reversal = 26.0
+# [[actors.bar_publisher]]
+# instrument_id   = "ETHUSD-INVERSE.BYBIT"
+# bar_step        = 1
+# bar_aggregation = "MINUTE"
+# [[actors.portfolio_stats]]
+# instrument_id      = "ETHUSD-INVERSE.BYBIT"
+# publish_interval_s = 60
+# [[actors.tr_strategy]]
+# instrument_id  = "ETHUSD-INVERSE.BYBIT"
+# tick_trend     = 44.0
+# tick_reversal  = 26.0
+# strategy_id    = "cctr"
+# label          = "cctr_tr44x26"
+# params         = { zigzag_threshold = 5.0, zigzag_depth = 10 }
+
+# ───── SOLUSDT-LINEAR.BYBIT (linear USDT-margined) ────────────────────────
+# [[actors.order_book]]
+# instrument_id  = "SOLUSDT-LINEAR.BYBIT"
+# depth          = 10
+# max_publish_hz = 10
+# [[actors.tick_fanout]]
+# instrument_id = "SOLUSDT-LINEAR.BYBIT"
+# [[actors.cvd_obv]]
+# instrument_id = "SOLUSDT-LINEAR.BYBIT"
+# interval_ms   = 60_000
+# [[actors.trend_reversal]]
+# instrument_id = "SOLUSDT-LINEAR.BYBIT"
+# tick_trend    = 44.0
+# tick_reversal = 26.0
+# [[actors.bar_publisher]]
+# instrument_id   = "SOLUSDT-LINEAR.BYBIT"
+# bar_step        = 1
+# bar_aggregation = "MINUTE"
+# [[actors.portfolio_stats]]
+# instrument_id      = "SOLUSDT-LINEAR.BYBIT"
+# publish_interval_s = 60
+# [[actors.tr_strategy]]
+# instrument_id  = "SOLUSDT-LINEAR.BYBIT"
+# tick_trend     = 44.0
+# tick_reversal  = 26.0
+# strategy_id    = "cctr"
+# label          = "cctr_tr44x26"
+# params         = { zigzag_threshold = 5.0, zigzag_depth = 10 }
+# # NOTE: CctrStrategyConfig.product_type must be set to "linear" for this pair
+# # so effective_qty uses the USDT formula (balance_USDT × risk_pct / sl_dist).
+
+# ───── BNBUSDT-LINEAR.BYBIT ───────────────────────────────────────────────
+# [[actors.order_book]]
+# instrument_id  = "BNBUSDT-LINEAR.BYBIT"
+# depth          = 10
+# max_publish_hz = 10
+# [[actors.tick_fanout]]
+# instrument_id = "BNBUSDT-LINEAR.BYBIT"
+# [[actors.cvd_obv]]
+# instrument_id = "BNBUSDT-LINEAR.BYBIT"
+# interval_ms   = 60_000
+# [[actors.trend_reversal]]
+# instrument_id = "BNBUSDT-LINEAR.BYBIT"
+# tick_trend    = 44.0
+# tick_reversal = 26.0
+# [[actors.bar_publisher]]
+# instrument_id   = "BNBUSDT-LINEAR.BYBIT"
+# bar_step        = 1
+# bar_aggregation = "MINUTE"
+# [[actors.portfolio_stats]]
+# instrument_id      = "BNBUSDT-LINEAR.BYBIT"
+# publish_interval_s = 60
+# [[actors.tr_strategy]]
+# instrument_id  = "BNBUSDT-LINEAR.BYBIT"
+# tick_trend     = 44.0
+# tick_reversal  = 26.0
+# strategy_id    = "cctr"
+# label          = "cctr_tr44x26"
+# params         = { zigzag_threshold = 5.0, zigzag_depth = 10 }
+
+# ───── XRPUSDT-LINEAR.BYBIT ───────────────────────────────────────────────
+# [[actors.order_book]]
+# instrument_id  = "XRPUSDT-LINEAR.BYBIT"
+# depth          = 10
+# max_publish_hz = 10
+# [[actors.tick_fanout]]
+# instrument_id = "XRPUSDT-LINEAR.BYBIT"
+# [[actors.cvd_obv]]
+# instrument_id = "XRPUSDT-LINEAR.BYBIT"
+# interval_ms   = 60_000
+# [[actors.trend_reversal]]
+# instrument_id = "XRPUSDT-LINEAR.BYBIT"
+# tick_trend    = 44.0
+# tick_reversal = 26.0
+# [[actors.bar_publisher]]
+# instrument_id   = "XRPUSDT-LINEAR.BYBIT"
+# bar_step        = 1
+# bar_aggregation = "MINUTE"
+# [[actors.portfolio_stats]]
+# instrument_id      = "XRPUSDT-LINEAR.BYBIT"
+# publish_interval_s = 60
+# [[actors.tr_strategy]]
+# instrument_id  = "XRPUSDT-LINEAR.BYBIT"
+# tick_trend     = 44.0
+# tick_reversal  = 26.0
+# strategy_id    = "cctr"
+# label          = "cctr_tr44x26"
+# params         = { zigzag_threshold = 5.0, zigzag_depth = 10 }
+
+# ───── DOGEUSDT-LINEAR.BYBIT ──────────────────────────────────────────────
+# [[actors.order_book]]
+# instrument_id  = "DOGEUSDT-LINEAR.BYBIT"
+# depth          = 10
+# max_publish_hz = 10
+# [[actors.tick_fanout]]
+# instrument_id = "DOGEUSDT-LINEAR.BYBIT"
+# [[actors.cvd_obv]]
+# instrument_id = "DOGEUSDT-LINEAR.BYBIT"
+# interval_ms   = 60_000
+# [[actors.trend_reversal]]
+# instrument_id = "DOGEUSDT-LINEAR.BYBIT"
+# tick_trend    = 44.0
+# tick_reversal = 26.0
+# [[actors.bar_publisher]]
+# instrument_id   = "DOGEUSDT-LINEAR.BYBIT"
+# bar_step        = 1
+# bar_aggregation = "MINUTE"
+# [[actors.portfolio_stats]]
+# instrument_id      = "DOGEUSDT-LINEAR.BYBIT"
+# publish_interval_s = 60
+# [[actors.tr_strategy]]
+# instrument_id  = "DOGEUSDT-LINEAR.BYBIT"
+# tick_trend     = 44.0
+# tick_reversal  = 26.0
+# strategy_id    = "cctr"
+# label          = "cctr_tr44x26"
+# params         = { zigzag_threshold = 5.0, zigzag_depth = 10 }

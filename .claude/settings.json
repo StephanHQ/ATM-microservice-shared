@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo check *)",
+      "Bash(cargo build *)",
+      "Bash(cargo tree *)",
+      "Bash(cargo metadata *)",
+      "Bash(cargo fmt --check *)",
+      "Bash(redis-cli ping)",
+      "Bash(redis-cli keys *)",
+      "Bash(redis-cli XLEN *)",
+      "Bash(redis-cli XINFO *)",
+      "Bash(redis-cli XRANGE *)",
+      "Bash(redis-cli XREVRANGE *)",
+      "Bash(redis-cli INFO *)",
+      "Bash(redis-cli -h localhost -p 6379 keys *)",
+      "Bash(redis-cli -h localhost -p 6379 XLEN *)",
+      "Bash(osascript -e 'tell application \"Python\" to activate')",
+      "Bash(osascript -e 'tell application \"Python\" to activate' 2>/dev/null)",
+      "Bash(screencapture -x *)",
+      "Bash(curl -s http://localhost:8080/catalog*)",
+      "Bash(curl -s http://127.0.0.1:8099/catalog*)",
+      "Bash(curl -s -m 5 http://localhost:8080/catalog*)",
+      "Bash(curl -s --max-time 3 http://localhost:8080/catalog*)",
+      "Bash(curl -s https://api.bybit.com/v5/*)",
+      "Bash(./scripts/bt/bt.sh status)",
+      "Bash(./scripts/bt/bt.sh summarize *)"
+    ]
+  }
+}

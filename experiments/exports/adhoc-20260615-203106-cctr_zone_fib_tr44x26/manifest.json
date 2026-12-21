@@ -1,0 +1,31 @@
+{
+  "run_id": "adhoc-20260615-203106-cctr_zone_fib_tr44x26",
+  "strategy": "cctr_zone_fib",
+  "label": "cctr_zone_fib_tr44x26",
+  "strategy_version": "unrecorded",
+  "engine_version": "0.56.0",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "bars": "44x26",
+  "period_start": "2024-06-01",
+  "period_end": "2024-12-31",
+  "started_at": null,
+  "finished_at": "2026-06-15T20:31:06Z",
+  "stats": {
+    "total_pnl_usd": -22488.8722,
+    "round_trips": 314,
+    "max_dd_usd": 57611.5773,
+    "max_dd_pct": 0.686598,
+    "calmar": -0.772439
+  },
+  "files": [
+    "cctr_zone_fib_tr44x26_2024-06-01_2024-12-31.csv",
+    "equity_cctr_zone_fib_tr44x26_2024-06-01_2024-12-31.csv"
+  ],
+  "problems": [
+    "The files with the single trades are missing"
+  ],
+  "config_path": null,
+  "config": null,
+  "note": "Commit 20a19c9 was checked out, with unknown edits",
+  "labelled_afterwards": "2026-12-19"
+}

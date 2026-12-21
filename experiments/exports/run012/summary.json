@@ -1,0 +1,53 @@
+{
+  "run_id": "run012",
+  "files": {
+    "stats_by_label": "trade_stats_by_label_cctr_tr44x26_BTCUSD-INVERSE_BYBIT_2025-01-01_2026-04-30.csv",
+    "equity": "equity_cctr_tr44x26_2025-01-01_2026-04-30.csv",
+    "trade_entries": "trade_entries_cctr_tr44x26_BTCUSD-INVERSE_BYBIT_2025-01-01_2026-04-30.csv"
+  },
+  "by_tier": {
+    "Daily": {
+      "trades": 12536,
+      "wins": 7569,
+      "pnl_usd": 377036.68500000035,
+      "win_rate": 0.6037811104020421
+    },
+    "Intraday": {
+      "trades": 2374,
+      "wins": 1513,
+      "pnl_usd": 27671.559100000017,
+      "win_rate": 0.6373209772535805
+    },
+    "Micro": {
+      "trades": 2891,
+      "wins": 1840,
+      "pnl_usd": 36865.55300000013,
+      "win_rate": 0.6364579730197164
+    }
+  },
+  "by_direction": {
+    "Long": {
+      "trades": 8871,
+      "wins": 5418,
+      "pnl_usd": 169653.8573000007,
+      "win_rate": 0.6107541427122083
+    },
+    "Short": {
+      "trades": 8930,
+      "wins": 5504,
+      "pnl_usd": 271919.9397999995,
+      "win_rate": 0.6163493840985442
+    }
+  },
+  "equity": {
+    "rows": 17801,
+    "final_pnl_usd": 441573.797861,
+    "peak_pnl_usd": 485293.19999,
+    "max_dd_usd_from_equity": 85514.159667
+  },
+  "match_pct": 100.0,
+  "row_counts": {
+    "stats_by_label_rows": 14563,
+    "trade_entries_rows": 17801
+  }
+}

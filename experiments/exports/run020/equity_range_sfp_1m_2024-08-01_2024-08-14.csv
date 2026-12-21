@@ -1,0 +1,8 @@
+ts_ms,cum_pnl_usd,cum_pnl_btc,run_id,strategy,strategy_version,engine_version
+1722548640289,-0.144838,-0.0000022300,run020,range_trading,2026-07-17-fcafbf3-dirty,0.56.0
+1722550200513,-0.547311,-0.0000084100,run020,range_trading,2026-07-17-fcafbf3-dirty,0.56.0
+1722551160443,-0.963821,-0.0000147700,run020,range_trading,2026-07-17-fcafbf3-dirty,0.56.0
+1722633960664,-1.497206,-0.0000234200,run020,range_trading,2026-07-17-fcafbf3-dirty,0.56.0
+1722647100521,-1.894220,-0.0000299500,run020,range_trading,2026-07-17-fcafbf3-dirty,0.56.0
+1722647460101,-2.465680,-0.0000393900,run020,range_trading,2026-07-17-fcafbf3-dirty,0.56.0
+1722710040494,-3.374751,-0.0000545000,run020,range_trading,2026-07-17-fcafbf3-dirty,0.56.0

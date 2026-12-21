@@ -1,0 +1,109 @@
+{
+  "bars": "44x26",
+  "config": {
+    "aggregator": {
+      "price_tick": 0.5,
+      "profile_interval_ms": 30000,
+      "session_kinds": "DAILY,4H,RTH,GLOBEX"
+    },
+    "backtest": {
+      "liq_buffer_ticks": 1.0,
+      "maintenance_margin_pct": 0.005,
+      "oms_type": "hedging",
+      "size_slippage_factor_per_100k": 0.5
+    },
+    "data": {
+      "catalog_path": "/Volumes/ATM_project/nautilus_catalog",
+      "catalog_start_date": "2019-10-01",
+      "chunk_days": 7,
+      "end_date": "2024-08-14",
+      "model_funding": true,
+      "start_date": "2024-08-01"
+    },
+    "instrument": {
+      "instrument_id": "BTCUSD-INVERSE.BYBIT",
+      "product_type": "inverse"
+    },
+    "latency": {
+      "ack_to_fill_ms": 30,
+      "jitter_mu": 3.9,
+      "jitter_seed": 12345,
+      "jitter_sigma": 0.6,
+      "model": "fixed",
+      "submit_to_ack_ms": 50
+    },
+    "slippage": {
+      "fixed_ticks": 1,
+      "model": "probabilistic",
+      "prob_1_tick": 0.3,
+      "prob_no_slip": 0.6
+    },
+    "strategy": {
+      "circuit_breaker": {
+        "max_consecutive_losses": 10,
+        "max_daily_loss_usd": 100000,
+        "max_trades_per_day": 500
+      },
+      "execution": {
+        "algorithm": "market",
+        "twap_interval_secs": 6,
+        "twap_slices": 5
+      },
+      "label": "cctr_zone_fib_tr44x26",
+      "params": {
+        "armed_zones_cap": 64,
+        "big_delta_median_mult": 3.0,
+        "divergence_channels": [
+          "cvd",
+          "oi"
+        ],
+        "divergence_min_pct": 0.001,
+        "fib_anchor_mode": "zone_to_reaction",
+        "fib_hi": 0.768,
+        "fib_lo": 0.618,
+        "pullback_timeout_bars": 50,
+        "re_test_limit": 2,
+        "reaction_zigzag_depth": 30,
+        "sl_atr_mult": 1.5,
+        "wall_size_median_mult": 5.0,
+        "zigzag_depth": 10,
+        "zigzag_threshold": 5.0,
+        "zone_arm_timeout_bars": 100,
+        "zone_opposite_break_atr_mult": 0.5
+      },
+      "risk_pct": 0.01,
+      "strategy_id": "cctr_zone_fib",
+      "tick_reversal": 26.0,
+      "tick_trend": 44.0,
+      "trade_size": "100"
+    }
+  },
+  "config_path": "experiments/configs/run028.toml",
+  "engine_version": "0.60.0",
+  "files": [
+    "cctr_zone_fib_tr44x26_2024-08-01_2024-08-14.csv",
+    "equity_cctr_zone_fib_tr44x26_2024-08-01_2024-08-14.csv",
+    "trade_entries_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_exits_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_partial_exits_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_stats_by_label_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv"
+  ],
+  "finished_at": "2026-12-19T11:07:10Z",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "label": "cctr_zone_fib_tr44x26",
+  "open_interest_readings": 3744,
+  "period_end": "2024-08-14",
+  "period_start": "2024-08-01",
+  "problems": [],
+  "run_id": "run028",
+  "started_at": "2026-12-19T11:05:23Z",
+  "stats": {
+    "calmar": 1208.312058072945,
+    "max_dd_pct": 0.2969586120006256,
+    "max_dd_usd": 21237.471361398755,
+    "round_trips": 76,
+    "total_pnl_usd": 15734.330143922467
+  },
+  "strategy": "cctr_zone_fib",
+  "strategy_version": "2026-12-19-e6a01b5"
+}

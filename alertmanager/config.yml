@@ -1,0 +1,33 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  group_by: [ alertname ]
+  group_wait: 10s
+  group_interval: 5m
+  repeat_interval: 1h
+  receiver: telegram
+  routes:
+    - matchers: [ 'severity="critical"' ]
+      receiver: telegram
+      group_wait: 0s
+      repeat_interval: 15m
+
+receivers:
+  - name: telegram
+    telegram_configs:
+      - bot_token: "${TELEGRAM_BOT_TOKEN}"
+        chat_id: ${TELEGRAM_CHAT_ID}
+        parse_mode: HTML
+        message: |
+          <b>{{ .Status | toUpper }}{{ if eq .Status "firing" }} 🔴{{ else }} ✅{{ end }}</b>
+          {{ range .Alerts }}
+          <b>{{ .Labels.alertname }}</b> [{{ .Labels.severity }}]
+          {{ .Annotations.summary }}
+          {{ .Annotations.description }}
+          {{ end }}
+
+inhibit_rules:
+  - source_matchers: [ 'severity="critical"' ]
+    target_matchers: [ 'severity="warning"' ]
+    equal: [ alertname ]

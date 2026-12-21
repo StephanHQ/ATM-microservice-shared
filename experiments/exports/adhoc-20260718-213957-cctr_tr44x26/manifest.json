@@ -1,0 +1,31 @@
+{
+  "run_id": "adhoc-20260718-213957-cctr_tr44x26",
+  "strategy": "cctr",
+  "label": "cctr_tr44x26",
+  "strategy_version": "unrecorded",
+  "engine_version": "0.60.0",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "bars": "44x26",
+  "period_start": "2024-08-01",
+  "period_end": "2024-08-14",
+  "started_at": null,
+  "finished_at": "2026-07-18T21:39:57Z",
+  "stats": {
+    "total_pnl_usd": -34730.3041,
+    "round_trips": 613,
+    "max_dd_usd": 42672.1031,
+    "max_dd_pct": 0.65808,
+    "calmar": -1.519572
+  },
+  "files": [
+    "cctr_tr44x26_2024-08-01_2024-08-14.csv",
+    "equity_cctr_tr44x26_2024-08-01_2024-08-14.csv"
+  ],
+  "problems": [
+    "The files with the single trades are missing"
+  ],
+  "config_path": null,
+  "config": null,
+  "note": "Commit fcafbf3 was checked out, with unknown edits",
+  "labelled_afterwards": "2026-12-19"
+}

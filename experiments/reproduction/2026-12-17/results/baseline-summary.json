@@ -1,0 +1,117 @@
+{
+  "start_date_utc": "2019-10-01",
+  "last_date_utc": "2024-12-31",
+  "observed_days": 1919,
+  "round_trips_in_equity": 47562,
+  "winning_trades": 22660,
+  "flat_trades": 20,
+  "win_rate_including_flat_trades": 0.4764307640553383,
+  "start_btc": 1.0,
+  "realized_equity_depletion_before_funding": {
+    "first_nonpositive_equity_utc": "2021-01-10T17:16:23.557000+00:00",
+    "realized_equity_btc_at_crossing": -0.008595829999999971,
+    "closed_trades_through_crossing": 3055,
+    "closed_trades_after_crossing": 44507
+  },
+  "trading_pnl_btc": -55.80177219,
+  "funding_cost_btc": 0.0124850259,
+  "end_btc_after_funding_cash_adjustment": -54.8142572159,
+  "cagr_after_funding_cash_adjustment": null,
+  "cagr_before_funding": null,
+  "max_realized_equity_drawdown_before_funding": 11.267373561598877,
+  "calmar_before_funding": null,
+  "mean_trade_r_before_funding": -0.1263723121308676,
+  "r_btc_average_losing_trade": 0.00928401752752994,
+  "naive_trade_t_stat_before_funding": -18.120719115302006,
+  "seven_day_hac_t_stat_daily_returns_before_funding": null,
+  "periods_before_funding": [
+    {
+      "half_year": "2019-H2",
+      "trades": 232,
+      "pnl_btc": -0.025883160000000013,
+      "mean_trade_r": -0.012016925269341752,
+      "naive_trade_t_stat": -0.12402586844024119,
+      "seven_day_hac_t_stat_daily_returns": 0.034405981282299825
+    },
+    {
+      "half_year": "2020-H1",
+      "trades": 706,
+      "pnl_btc": -0.67729659,
+      "mean_trade_r": -0.10333280921252798,
+      "naive_trade_t_stat": -1.6929750173307905,
+      "seven_day_hac_t_stat_daily_returns": -0.15219514789885918
+    },
+    {
+      "half_year": "2020-H2",
+      "trades": 1530,
+      "pnl_btc": 0.48359009,
+      "mean_trade_r": 0.03404473907024802,
+      "naive_trade_t_stat": 0.6894711797252597,
+      "seven_day_hac_t_stat_daily_returns": 0.8793112436610343
+    },
+    {
+      "half_year": "2021-H1",
+      "trades": 9900,
+      "pnl_btc": -1.1855065599999999,
+      "mean_trade_r": -0.012898310135525667,
+      "naive_trade_t_stat": -0.7038106441537814,
+      "seven_day_hac_t_stat_daily_returns": null
+    },
+    {
+      "half_year": "2021-H2",
+      "trades": 7814,
+      "pnl_btc": -10.96254305,
+      "mean_trade_r": -0.15111304373346002,
+      "naive_trade_t_stat": -7.922510392789491,
+      "seven_day_hac_t_stat_daily_returns": null
+    },
+    {
+      "half_year": "2022-H1",
+      "trades": 6614,
+      "pnl_btc": -5.748221240000001,
+      "mean_trade_r": -0.0936123899017996,
+      "naive_trade_t_stat": -5.813942098211664,
+      "seven_day_hac_t_stat_daily_returns": null
+    },
+    {
+      "half_year": "2022-H2",
+      "trades": 2176,
+      "pnl_btc": -1.3291460300000004,
+      "mean_trade_r": -0.06579272217381309,
+      "naive_trade_t_stat": -2.256230408898701,
+      "seven_day_hac_t_stat_daily_returns": null
+    },
+    {
+      "half_year": "2023-H1",
+      "trades": 2423,
+      "pnl_btc": -4.002580889999997,
+      "mean_trade_r": -0.17793064443573725,
+      "naive_trade_t_stat": -6.149726948607762,
+      "seven_day_hac_t_stat_daily_returns": null
+    },
+    {
+      "half_year": "2023-H2",
+      "trades": 2596,
+      "pnl_btc": -4.77141889,
+      "mean_trade_r": -0.19797342919103333,
+      "naive_trade_t_stat": -6.855071011351695,
+      "seven_day_hac_t_stat_daily_returns": null
+    },
+    {
+      "half_year": "2024-H1",
+      "trades": 6427,
+      "pnl_btc": -12.583755279999998,
+      "mean_trade_r": -0.21089486832116952,
+      "naive_trade_t_stat": -13.533880526060292,
+      "seven_day_hac_t_stat_daily_returns": null
+    },
+    {
+      "half_year": "2024-H2",
+      "trades": 7144,
+      "pnl_btc": -14.999010590000005,
+      "mean_trade_r": -0.22614407526535857,
+      "naive_trade_t_stat": -15.704590059100092,
+      "seven_day_hac_t_stat_daily_returns": null
+    }
+  ]
+}

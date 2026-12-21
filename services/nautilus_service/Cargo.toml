@@ -1,0 +1,129 @@
+# Standalone workspace — kept separate from the root workspace to avoid
+# dependency conflicts between the existing arrow/prost pins and nautilus crates.
+# workspace-root-is-package pattern: both [workspace] and [package] in one file.
+[workspace]
+resolver = "2"
+
+[package]
+name = "nautilus_service"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "nautilus_service"
+path = "src/main.rs"
+
+[[bin]]
+name = "catalog_builder"
+path = "src/catalog_builder.rs"
+
+[[bin]]
+name = "backtest_runner"
+path = "src/backtest_runner.rs"
+
+[[bin]]
+name = "historical_aggregator"
+path = "src/historical_aggregator/main.rs"
+
+[[bin]]
+name = "funding_fetcher"
+path = "src/funding_fetcher.rs"
+
+[[bin]]
+name = "open_interest_fetcher"
+path = "src/open_interest_fetcher.rs"
+
+[[bin]]
+name = "bybit_orderbook_downloader"
+path = "src/bybit_orderbook_downloader.rs"
+
+[dependencies]
+# NautilusTrader Rust crates — pinned to 0.60 series.
+nautilus-live              = "0.60"
+nautilus-bybit             = "0.60"
+nautilus-common            = "0.60"
+nautilus-model             = "0.60"
+nautilus-risk              = "0.60"
+nautilus-backtest          = "0.60"
+nautilus-execution         = "0.60"
+nautilus-persistence       = "0.60"
+nautilus-persistence-macros = "0.60"
+nautilus-serialization     = "0.60"
+nautilus-core              = "0.60"
+nautilus-trading           = "0.60"
+nautilus-analysis          = "0.60"
+nautilus-indicators        = "0.60"
+
+# Shared local crates — used from Batch 4 onward for indicator/strategy actors.
+indicators_core   = { path = "../../shared/indicators_core" }
+strategy_core     = { path = "../../shared/strategy_core" }
+historical-events = { path = "../../shared/historical_events" }
+
+# Async runtime.
+tokio = { version = "1", features = ["full"] }
+
+# Redis client with async support.
+redis = { version = "0.27", features = ["tokio-comp", "aio"] }
+
+# Serialisation.
+serde      = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml       = "0.8"
+
+# Error handling.
+anyhow = "1"
+
+# Decimal arithmetic for instrument fee rates passed to Nautilus CryptoPerpetual.
+rust_decimal = "1"
+
+# Memory allocator — reduces fragmentation and returns memory to OS more aggressively.
+tikv-jemallocator = "0.6"
+
+
+# Inventory for indicator factory lookup (matches indicators_core pin).
+inventory = "0.3"
+
+# HTTP client — async streaming, raw gz bodies (no auto-decompress).
+reqwest = { version = "0.12", features = ["gzip", "stream"] }
+
+# CSV parsing.
+csv = "1"
+
+# CLI arg parsing for catalog builder.
+clap = { version = "4", features = ["derive", "env"] }
+
+# Date/time handling.
+chrono = { version = "0.4", features = ["serde"] }
+
+# Flate2 for gzip decompression (CSV.gz files).
+flate2 = "1"
+
+# Pipeline dependencies.
+tempfile          = "3"
+futures-util      = "0.3"
+rand              = "0.8"
+tracing           = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+thiserror         = "1"
+num_cpus          = "1"
+
+# Metrics — Prometheus exposition via the `metrics` facade.
+metrics                    = "0.23"
+metrics-exporter-prometheus = "0.15"
+
+# Used by cache_adapter.rs — must match versions used by nautilus-common 0.56.
+ahash       = "0.8"
+bytes       = "1"
+ustr        = "1"
+async-trait = "0.1"
+
+# Crash-safe checkpoint/resume for the long backtest.
+ctrlc = "3"
+sha2  = "0.10"
+
+# Bybit orderbook downloader/parser — zip-reader + Parquet writer.
+# Versions pinned to match nautilus-persistence's arrow/parquet 58.1 in the lockfile.
+zip          = "2"
+arrow        = "58.1"
+parquet      = "58.1"
+ordered-float = "4"

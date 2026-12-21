@@ -1,0 +1,1 @@
+trade_id,entry_ts_ms,exit_ts_ms,exit_type,exit_size_pct,exit_price,partial_pnl_usd,cumulative_pnl_usd,bars_in_trade,mae_pct,mfe_pct,run_id,strategy,strategy_version,engine_version

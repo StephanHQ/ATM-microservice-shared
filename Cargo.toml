@@ -1,0 +1,9 @@
+# Cargo.toml (Root)
+[workspace]
+resolver = "2"
+members = [
+  "shared/trading_specs",
+  "shared/indicators_core",
+  "shared/strategy_core",
+  "shared/historical_events",
+]

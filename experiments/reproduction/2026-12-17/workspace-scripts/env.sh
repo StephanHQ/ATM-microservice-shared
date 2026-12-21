@@ -1,0 +1,8 @@
+export ATM_RESEARCH_ROOT=/Volumes/ATM_project/atm-btc-research
+export CARGO_HOME="$ATM_RESEARCH_ROOT/cargo"
+export RUSTUP_HOME="$ATM_RESEARCH_ROOT/toolchains"
+export TMPDIR="$ATM_RESEARCH_ROOT/tmp"
+export CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback
+export CARGO_BUILD_JOBS=4
+export CARGO_INCREMENTAL=0
+export PATH="$CARGO_HOME/bin:$PATH"

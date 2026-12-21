@@ -1,0 +1,80 @@
+[instrument]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+product_type  = "inverse"
+
+[strategy]
+strategy_id   = "cctr_zone_fib"
+tick_trend    = 44.0
+tick_reversal = 26.0
+label         = "cctr_zone_fib_tr44x26"
+trade_size    = "100"
+risk_pct      = 0.01
+
+[strategy.params]
+zigzag_threshold = 5.0
+zigzag_depth     = 10
+sl_atr_mult      = 1.5
+
+# ── Zone→Reaction→Fib state-machine params (H016 variant) ──
+reaction_zigzag_depth        = 30
+zone_arm_timeout_bars        = 100       # zz_d30 needs ~30 bars to confirm; budget more
+pullback_timeout_bars        = 50
+fib_lo                       = 0.618
+fib_hi                       = 0.7168
+fib_anchor_mode              = "zone_to_reaction"
+zone_opposite_break_atr_mult = 0.5
+re_test_limit                = 2
+wall_size_median_mult        = 5.0
+big_delta_median_mult        = 3.0
+divergence_min_pct           = 0.001
+divergence_channels          = ["cvd", "oi"]
+armed_zones_cap              = 64
+
+[strategy.execution]
+algorithm          = "market"
+twap_slices        = 5
+twap_interval_secs = 6
+
+[data]
+catalog_path        = "/Volumes/ATM_project/nautilus_catalog"
+catalog_start_date  = "2019-10-01"
+# Mirrors backtest_2y.toml (which despite the name covers the full 6.5y range).
+# For a true 2-year mid-loop, narrow to e.g. start_date = "2023-01-01".
+start_date    = "2019-10-01"
+end_date      = "2026-04-30"
+model_funding = true
+chunk_days    = 7
+
+[output]
+redis_url = "redis://localhost:6379"
+csv_path  = "exports"   # relative paths start at the repo root
+
+[slippage]
+model        = "probabilistic"
+fixed_ticks  = 1
+prob_no_slip = 0.60
+prob_1_tick  = 0.30
+
+[latency]
+model            = "fixed"
+submit_to_ack_ms = 50
+ack_to_fill_ms   = 30
+jitter_mu        = 3.9
+jitter_sigma     = 0.6
+jitter_seed      = 12345
+
+[aggregator]
+session_kinds        = "DAILY,4H,RTH,GLOBEX"
+profile_interval_ms  = 30000
+price_tick           = 0.5
+
+[backtest]
+oms_type = "hedging"
+size_slippage_factor_per_100k = 0.5
+maintenance_margin_pct = 0.005
+liq_buffer_ticks       = 1.0
+
+[strategy.circuit_breaker]
+max_consecutive_losses = 10
+max_daily_loss_usd     = 100000
+max_trades_per_day     = 500

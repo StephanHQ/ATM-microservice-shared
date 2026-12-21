@@ -1,0 +1,77 @@
+[instrument]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+product_type  = "inverse"
+
+[strategy]
+strategy_id   = "cctr"
+tick_trend    = 44.0
+tick_reversal = 26.0
+label         = "cctr_tr44x26"
+trade_size    = "100"
+risk_pct      = 0.01
+
+[strategy.params]
+zigzag_threshold = 5.0
+zigzag_depth     = 10
+sl_atr_mult      = 1.5
+
+# ─── Option A: Hour filter + ATR-crash gate (Path B+ first layer) ──
+# Data-driven from Run10 in-sample analysis. See experiments/hypotheses.md H007.
+#
+# Direction-specific skip hours where Run10 expectancy was negative:
+#   Longs:  $-37k at 14:00, $-20k at 12:00, $-13k at 17:00, ...
+#   Shorts: $-18k at 10:00, $-14k at 08:00, $-13k at 11:00, ...
+# Asymmetric blocking gained $150,678 in-sample (blanket-skip lost $65k).
+skip_long_hours  = [2, 10, 11, 12, 14, 15, 17]
+skip_short_hours = [7, 8, 10, 11, 15, 17]
+# ATR-crash regime gate: skip when acr_5m / acr_10m < 0.5 — TR-bar wicks
+# stop meaning what they normally mean during a vol-collapse.
+acr_crash_ratio  = 0.5
+
+[strategy.execution]
+algorithm          = "market"
+twap_slices        = 5
+twap_interval_secs = 6
+
+# Full 6.5y range — for direct comparison with Run10 / Run011 baseline.
+[data]
+catalog_path        = "/Volumes/ATM_project/nautilus_catalog"
+catalog_start_date  = "2019-10-01"
+start_date    = "2019-10-01"
+end_date      = "2026-04-30"
+model_funding = true
+chunk_days    = 7
+
+[output]
+redis_url = "redis://localhost:6379"
+csv_path  = "/Users/harasims/Documents/GitHub/ATM-microservice/exports"
+
+[slippage]
+model        = "probabilistic"
+fixed_ticks  = 1
+prob_no_slip = 0.60
+prob_1_tick  = 0.30
+
+[latency]
+model            = "fixed"
+submit_to_ack_ms = 50
+ack_to_fill_ms   = 30
+jitter_mu        = 3.9
+jitter_sigma     = 0.6
+jitter_seed      = 12345
+
+[aggregator]
+session_kinds        = "DAILY,4H,RTH,GLOBEX"
+profile_interval_ms  = 30000
+price_tick           = 0.5
+
+[backtest]
+oms_type = "hedging"
+size_slippage_factor_per_100k = 0.5
+maintenance_margin_pct = 0.005
+liq_buffer_ticks       = 1.0
+
+[strategy.circuit_breaker]
+max_consecutive_losses = 10
+max_daily_loss_usd     = 100000
+max_trades_per_day     = 500

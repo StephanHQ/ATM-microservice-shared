@@ -1,0 +1,8 @@
+trade_id,entry_ts_ms,direction,tier,label,level_count,top_level_name,has_sfp,sfp_depth,div_cvd_fine,div_obv_fine,div_oi_fine,div_cvd_med,div_obv_med,div_oi_med,tent_cvd_fine,tent_obv_fine,tent_oi_fine,div_confirmed_count,div_tentative_count,absorption_ratio,trap_oi_change_pct,vol_ratio,wick_ratio,body_pct,acr_5m,acr_10m,sl_distance_pct,sl_distance_acr,tp1_distance_acr,tp2_distance_acr,retest_count,near_prev_sl,session,hour_utc,raw_tp1_dist,eff_tp1_dist,fee_gate_passed,vwap_distance_pct,vwap_slope_5m,price_vs_vwap,vwap_distance_acr,bars_since_color_change,run_id,strategy,strategy_version,engine_version
+1,1722548520099,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,run024,range_trading,2026-12-19-22ee54f,0.60.0
+2,1722548940398,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,run024,range_trading,2026-12-19-22ee54f,0.60.0
+3,1722550621261,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,run024,range_trading,2026-12-19-22ee54f,0.60.0
+4,1722633360542,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,run024,range_trading,2026-12-19-22ee54f,0.60.0
+5,1722646740498,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,run024,range_trading,2026-12-19-22ee54f,0.60.0
+6,1722647220096,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,run024,range_trading,2026-12-19-22ee54f,0.60.0
+7,1722702480089,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,run024,range_trading,2026-12-19-22ee54f,0.60.0

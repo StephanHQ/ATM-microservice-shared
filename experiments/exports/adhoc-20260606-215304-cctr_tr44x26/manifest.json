@@ -1,0 +1,32 @@
+{
+  "run_id": "adhoc-20260606-215304-cctr_tr44x26",
+  "strategy": "cctr",
+  "label": "cctr_tr44x26",
+  "strategy_version": "unrecorded",
+  "engine_version": "0.56.0",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "bars": "44x26",
+  "period_start": "2024-08-01",
+  "period_end": "2024-08-14",
+  "started_at": null,
+  "finished_at": "2026-06-06T21:53:04Z",
+  "stats": {
+    "total_pnl_usd": 11050.5962,
+    "round_trips": 678,
+    "max_dd_usd": 15070.8537,
+    "max_dd_pct": 0.222881,
+    "calmar": 608.489561
+  },
+  "files": [
+    "cctr_tr44x26_2024-08-01_2024-08-14.csv",
+    "trade_entries_cctr_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_exits_cctr_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_partial_exits_cctr_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_stats_by_label_cctr_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv"
+  ],
+  "problems": [],
+  "config_path": null,
+  "config": null,
+  "note": "No trading fees were charged. Commit 20a19c9 was checked out, with unknown edits",
+  "labelled_afterwards": "2026-12-19"
+}

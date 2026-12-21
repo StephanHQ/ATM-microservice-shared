@@ -1,0 +1,33 @@
+groups:
+  - name: nautilus_alerts
+    rules:
+      - alert: KillSwitchTripped
+        expr: kill_switch_active == 1
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kill switch is ACTIVE"
+          description: "The risk kill switch has been tripped. All new orders are blocked."
+
+      - alert: DrawdownWarning
+        expr: drawdown_pct > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Drawdown exceeds 5%"
+          description: "Strategy {{ $labels.strategy }} drawdown is {{ $value | humanizePercentage }}."
+
+      - alert: HighOrderRejectionRate
+        expr: >
+          rate(orders_rejected_total[5m])
+          /
+          (rate(orders_submitted_total[5m]) + 0.001)
+          > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Order rejection rate above 10%"
+          description: "More than 10% of submitted orders are being rejected over the last 5 minutes."

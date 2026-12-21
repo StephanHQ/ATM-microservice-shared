@@ -1,0 +1,75 @@
+[instrument]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+product_type  = "inverse"
+
+[strategy]
+strategy_id   = "cctr"
+tick_trend    = 44.0
+tick_reversal = 26.0
+label         = "cctr_tr44x26"
+trade_size    = "100"
+risk_pct      = 0.01
+
+[strategy.params]
+zigzag_threshold = 5.0
+zigzag_depth     = 10
+# ATR-floor for the stop-loss distance, in multiples of 5m ACR. SL is
+# the further-from-entry of (signal-bar low/high) and (entry ± mult ×
+# acr5). risk_pct sizing keeps $ risk-per-trade constant, so wider SL
+# during volatile regimes naturally shrinks position size. 0 = legacy
+# bar-low SL behaviour.
+sl_atr_mult      = 1.5
+
+[strategy.execution]
+algorithm          = "market"
+twap_slices        = 5
+twap_interval_secs = 6
+
+[data]
+catalog_path        = "/Volumes/ATM_project/atm-btc-research/tmp/pipeline-probe-catalog"
+catalog_start_date  = "2019-10-01"
+start_date    = "2019-10-01"
+end_date      = "2019-10-03"
+model_funding = true
+chunk_days    = 7
+
+[output]
+redis_url = "redis://127.0.0.1:16379/2"
+csv_path  = "/Volumes/ATM_project/atm-btc-research/outputs/pipeline-probe"
+
+[slippage]
+model        = "probabilistic"
+fixed_ticks  = 1
+prob_no_slip = 0.60
+prob_1_tick  = 0.30
+
+[latency]
+model            = "fixed"
+submit_to_ack_ms = 50
+ack_to_fill_ms   = 30
+jitter_mu        = 3.9
+jitter_sigma     = 0.6
+jitter_seed      = 12345
+
+[aggregator]
+session_kinds        = "DAILY,4H,RTH,GLOBEX"
+profile_interval_ms  = 30000
+price_tick           = 0.5
+
+[backtest]
+oms_type = "hedging"
+size_slippage_factor_per_100k = 0.5
+maintenance_margin_pct = 0.005
+liq_buffer_ticks       = 1.0
+
+# In-strategy circuit breaker. Suppresses new entry signals for the rest of
+# the UTC day when ANY threshold is breached. Counters reset on UTC day
+# rollover. Existing open position keeps running its tick-SL guard normally.
+#   - max_consecutive_losses: pause after N losing round-trips in a row
+#     (regime-shift signal — bad days routinely produce 10–27 in a row).
+#   - max_daily_loss_usd:     pause when cumulative day P&L breaches cap.
+#   - max_trades_per_day:     hard cap on round-trips (runaway-FSM safety).
+[strategy.circuit_breaker]
+max_consecutive_losses = 10
+max_daily_loss_usd     = 100000
+max_trades_per_day     = 500

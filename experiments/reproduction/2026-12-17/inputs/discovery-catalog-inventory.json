@@ -1,0 +1,31 @@
+{
+  "trade_days": 1919,
+  "trade_files": 1919,
+  "levels_files": 504,
+  "copied_by": "APFS copy-on-write clonefile",
+  "raw_trade_start": "2019-10-01",
+  "raw_trade_end": "2024-12-31",
+  "source_manifest": {
+    "instrument_id": "BTCUSD-INVERSE.BYBIT",
+    "covered_start": "2019-10-01",
+    "covered_end": "2026-04-30",
+    "session_kinds": "DAILY,4H,RTH,GLOBEX",
+    "price_tick": 0.5,
+    "fsm_hash": "262360efe3562b88",
+    "profile_interval_ms": 30000,
+    "npocs_written": 21637,
+    "npocs_invalidated": 21414,
+    "npocs_active_eod": 223,
+    "uos_written": 21637,
+    "uos_invalidated": 21625,
+    "uos_active_eod": 12,
+    "sps_written": 14984258,
+    "sps_invalidated": 14610595,
+    "sps_active_eod": 373663,
+    "profile_snapshots": 64243074,
+    "daily_profiles_written": 2404
+  },
+  "prefetch_boundary_only": [
+    "2025-01-01T00-00-03-226200000Z_2025-01-01T23-59-47-654200000Z.parquet"
+  ]
+}

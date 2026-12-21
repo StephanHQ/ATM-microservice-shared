@@ -1,0 +1,33 @@
+{
+  "run_id": "adhoc-20260616-122405-cctr_zone_fib_tr44x26",
+  "strategy": "cctr_zone_fib",
+  "label": "cctr_zone_fib_tr44x26",
+  "strategy_version": "unrecorded",
+  "engine_version": "0.56.0",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "bars": "44x26",
+  "period_start": "2024-08-01",
+  "period_end": "2024-08-14",
+  "started_at": null,
+  "finished_at": "2026-06-16T12:24:05Z",
+  "stats": {
+    "total_pnl_usd": -25120.3798,
+    "round_trips": 49,
+    "max_dd_usd": 27165.7886,
+    "max_dd_pct": 0.482934,
+    "calmar": -2.070677
+  },
+  "files": [
+    "cctr_zone_fib_tr44x26_2024-08-01_2024-08-14.csv",
+    "equity_cctr_zone_fib_tr44x26_2024-08-01_2024-08-14.csv",
+    "trade_entries_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_exits_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_partial_exits_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_stats_by_label_cctr_zone_fib_tr44x26_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv"
+  ],
+  "problems": [],
+  "config_path": null,
+  "config": null,
+  "note": "Commit 20a19c9 was checked out, with unknown edits",
+  "labelled_afterwards": "2026-12-19"
+}

@@ -1,0 +1,242 @@
+diff --git a/scripts/bt/bt.sh b/scripts/bt/bt.sh
+index 0167d07..b175ac1 100755
+--- a/scripts/bt/bt.sh
++++ b/scripts/bt/bt.sh
+@@ -184,7 +184,8 @@ finalize)
+   # temp file so the python below uses json.load() to read it back as
+   # proper Python None — interpolating raw JSON into Python source
+   # fails because `null` isn't valid Python.
+-  stats_tmp="$(mktemp /tmp/bt_stats_XXXXXX.json)"
++  stats_tmp="$(mktemp "${TMPDIR:-/tmp}/bt_stats_XXXXXX")"
++  trap 'rm -f "$stats_tmp"' EXIT
+   parse_stats "$log" > "$stats_tmp"
+ 
+   # Archive CSVs to experiments/exports/<run_id>/
+diff --git a/services/nautilus_service/src/actors/indicator.rs b/services/nautilus_service/src/actors/indicator.rs
+index f33f66b..eb94a49 100644
+--- a/services/nautilus_service/src/actors/indicator.rs
++++ b/services/nautilus_service/src/actors/indicator.rs
+@@ -46,13 +46,27 @@ pub fn make_bar_type(
+     instrument_id: &str,
+     bar_step: u32,
+     bar_aggregation: &str,
++) -> anyhow::Result<BarType> {
++    make_bar_type_src(
++        instrument_id,
++        bar_step,
++        bar_aggregation,
++        AggregationSource::External,
++    )
++}
++
++pub fn make_bar_type_src(
++    instrument_id: &str,
++    bar_step: u32,
++    bar_aggregation: &str,
++    source: AggregationSource,
+ ) -> anyhow::Result<BarType> {
+     let iid  = InstrumentId::from(instrument_id);
+     let agg  = parse_bar_aggregation(bar_aggregation)?;
+     let step = NonZeroUsize::new(bar_step as usize)
+         .ok_or_else(|| anyhow::anyhow!("bar_step must be > 0"))?;
+     let spec = BarSpecification { step, aggregation: agg, price_type: PriceType::Last };
+-    Ok(BarType::new(iid, spec, AggregationSource::External))
++    Ok(BarType::new(iid, spec, source))
+ }
+ 
+ impl IndicatorActor {
+diff --git a/services/nautilus_service/src/backtest_runner.rs b/services/nautilus_service/src/backtest_runner.rs
+index da6fe9c..582c191 100644
+--- a/services/nautilus_service/src/backtest_runner.rs
++++ b/services/nautilus_service/src/backtest_runner.rs
+@@ -812,6 +812,37 @@ fn ensure_aggregated(
+     Ok(())
+ }
+ 
++fn append_catalog_events(
++    catalog: &mut ParquetDataCatalog,
++    events: &mut Vec<Data>,
++    event_type: &str,
++    identifiers: Option<&[String]>,
++    start: Option<UnixNanos>,
++    last: UnixNanos,
++) -> anyhow::Result<()> {
++    // NautilusTrader 0.56 reuses one DataFusion table name for every file in a
++    // dynamic custom data query. Query each file separately so all matching
++    // files are read, including when warming up from multiple months.
++    let files = catalog.list_parquet_files_with_criteria(
++        &format!("custom/{event_type}"),
++        identifiers,
++        start,
++        Some(last),
++    )?;
++    for file in files {
++        events.extend(catalog.query_custom_data_dynamic(
++            event_type,
++            identifiers,
++            start,
++            Some(last),
++            None,
++            Some(vec![file]),
++            false,
++        )?);
++    }
++    Ok(())
++}
++
+ // ─── Main ────────────────────────────────────────────────────────────────────
+ //
+ // NOTE: We do NOT use #[tokio::main] here. BacktestEngine::run() and
+@@ -1430,6 +1461,18 @@ fn main() -> anyhow::Result<()> {
+                 let loader_path          = catalog_path.clone();
+                 let loader_model_funding = model_funding;
+                 let loader_stop          = Arc::clone(&stop_thread);
++                let level_event_types: &[&str] = if bar_strategy_thread.is_none() {
++                    &[
++                        "NakedPocEvent",
++                        "NakedPocInvalidatedEvent",
++                        "UntouchedOpenEvent",
++                        "UntouchedOpenInvalidatedEvent",
++                        "SinglePrintEvent",
++                        "SinglePrintInvalidatedEvent",
++                    ]
++                } else {
++                    &[]
++                };
+ 
+                 let loader = std::thread::Builder::new()
+                     .name("backtest-loader".to_string())
+@@ -1477,7 +1520,7 @@ fn main() -> anyhow::Result<()> {
+                                 "trades",
+                                 Some(vec![iid_str.clone()]),
+                                 Some(day_start_ns),
+-                                Some(day_end_ns),
++                                Some(UnixNanos::from(day_end_ns.as_u64() - 1)),
+                             ).unwrap_or_default();
+ 
+                             if day_files.is_empty() {
+@@ -1530,6 +1573,11 @@ fn main() -> anyhow::Result<()> {
+                                     )
+                                 };
+ 
++                                // Catalog bounds are inclusive. Each slice owns
++                                // [start, end) so a boundary tick or funding
++                                // settlement is loaded once.
++                                let slice_last_ns = UnixNanos::from(slice_end_ns.as_u64() - 1);
++
+                                 // Custom data is queried per-slice. engine.clear_data() after
+                                 // each engine.run() drops any data outside the current run
+                                 // window, so attaching all-day custom data to sub-chunk 0 would
+@@ -1550,44 +1598,26 @@ fn main() -> anyhow::Result<()> {
+                                 // run and SP/nPOC/UO confluence never matched anything. The
+                                 // catalog is single-instrument by construction so dropping the
+                                 // filter is correct.
+-                                let custom_ids: Option<&[String]> = None;
+                                 let mut custom_data: Vec<Data> = Vec::new();
+-                                for item in catalog.query_custom_data_dynamic(
+-                                    "NakedPocEvent", custom_ids, custom_start, Some(slice_end_ns), None, None, false,
+-                                ).unwrap_or_default() {
+-                                    custom_data.push(item);
+-                                }
+-                                for item in catalog.query_custom_data_dynamic(
+-                                    "NakedPocInvalidatedEvent", custom_ids, custom_start, Some(slice_end_ns), None, None, false,
+-                                ).unwrap_or_default() {
+-                                    custom_data.push(item);
+-                                }
+-                                for item in catalog.query_custom_data_dynamic(
+-                                    "UntouchedOpenEvent", custom_ids, custom_start, Some(slice_end_ns), None, None, false,
+-                                ).unwrap_or_default() {
+-                                    custom_data.push(item);
+-                                }
+-                                for item in catalog.query_custom_data_dynamic(
+-                                    "UntouchedOpenInvalidatedEvent", custom_ids, custom_start, Some(slice_end_ns), None, None, false,
+-                                ).unwrap_or_default() {
+-                                    custom_data.push(item);
+-                                }
+-                                for item in catalog.query_custom_data_dynamic(
+-                                    "SinglePrintEvent", custom_ids, custom_start, Some(slice_end_ns), None, None, false,
+-                                ).unwrap_or_default() {
+-                                    custom_data.push(item);
+-                                }
+-                                for item in catalog.query_custom_data_dynamic(
+-                                    "SinglePrintInvalidatedEvent", custom_ids, custom_start, Some(slice_end_ns), None, None, false,
+-                                ).unwrap_or_default() {
+-                                    custom_data.push(item);
++                                for &event_type in level_event_types {
++                                    append_catalog_events(
++                                        &mut catalog,
++                                        &mut custom_data,
++                                        event_type,
++                                        None,
++                                        custom_start,
++                                        slice_last_ns,
++                                    )?;
+                                 }
+                                 if loader_model_funding {
+-                                    for item in catalog.query_custom_data_dynamic(
+-                                        "FundingRateEvent", ids, Some(slice_start_ns), Some(slice_end_ns), None, None, false,
+-                                    ).unwrap_or_default() {
+-                                        custom_data.push(item);
+-                                    }
++                                    append_catalog_events(
++                                        &mut catalog,
++                                        &mut custom_data,
++                                        "FundingRateEvent",
++                                        ids,
++                                        Some(slice_start_ns),
++                                        slice_last_ns,
++                                    )?;
+                                 }
+ 
+                                 // Ticks for this slice — pass ALL day's parquet files; the
+@@ -1595,7 +1625,7 @@ fn main() -> anyhow::Result<()> {
+                                 let ticks = catalog.query_typed_data::<nautilus_model::data::TradeTick>(
+                                     Some(vec![iid_str.clone()]),
+                                     Some(slice_start_ns),
+-                                    Some(slice_end_ns),
++                                    Some(slice_last_ns),
+                                     None,
+                                     Some(day_files.clone()),
+                                     false,
+@@ -1611,20 +1641,20 @@ fn main() -> anyhow::Result<()> {
+                                     data.append(&mut custom_data);
+                                 }
+ 
+-                                // run_start_ns: only the very first chunk overall runs from
+-                                // epoch-0 to dispatch pre-window historical events. All other
+-                                // chunks (including later sub-chunks of day 0) start at the
+-                                // slice boundary.
+-                                let run_start_ns = if is_first_file_overall {
+-                                    UnixNanos::from(0u64)
+-                                } else {
+-                                    slice_start_ns
+-                                };
+-                                let warmup_count = if is_first_file_overall {
+-                                    data.iter().filter(|d| d.ts_init() < day_start_ns).count()
+-                                } else {
+-                                    0
+-                                };
++                                // Run the first chunk from the UTC day that owns
++                                // the earliest warmup event. Starting at the Unix
++                                // epoch would fire decades of empty timers first.
++                                let mut run_start_ns = slice_start_ns;
++                                let mut warmup_count = 0;
++                                if is_first_file_overall {
++                                    for event in &data {
++                                        let timestamp = event.ts_init();
++                                        run_start_ns = run_start_ns.min(timestamp);
++                                        warmup_count += usize::from(timestamp < day_start_ns);
++                                    }
++                                    let first_ns = run_start_ns.as_u64();
++                                    run_start_ns = UnixNanos::from(first_ns - first_ns % day_duration_ns);
++                                }
+ 
+                                 let new_chunk = LoadedChunk {
+                                     idx: global_file_idx,
+@@ -2822,4 +2852,4 @@ has_tent_cvd,has_tent_obv,has_absorption,has_wick,has_vol_spike,has_session")?;
+     println!("Trade stats by label written to: {stats_path}");
+ 
+     Ok(())
+-}
+\ No newline at end of file
++}

@@ -1,0 +1,219 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
+    tag: "{{.Name}}"
+
+services:
+  # --------------------------------------------------------------------------
+  # MESSAGE BUS
+  # --------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports: [ "6379:6379" ]
+    volumes: [ redis_data:/data ]
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks: [ backend ]
+    logging: *default-logging
+
+  # --------------------------------------------------------------------------
+  # NAUTILUS TRADER — live data feed + indicator computation
+  # --------------------------------------------------------------------------
+  nautilus_service:
+    build:
+      context: .
+      dockerfile: services/nautilus_service/Dockerfile
+    container_name: nautilus_service
+    depends_on:
+      redis: { condition: service_healthy }
+    environment:
+      - NAUTILUS_MODE=${NAUTILUS_MODE:-live}
+      - BYBIT_API_KEY=${BYBIT_API_KEY}
+      - BYBIT_API_SECRET=${BYBIT_API_SECRET}
+      - NODE_CONFIG=/app/config/node.toml
+      - NAUTILUS_LOG=stdout=Info;nautilus_trading::strategy=Warn;nautilus_execution::order_manager=Warn;nautilus_portfolio::portfolio=Warn
+    volumes:
+      - ${NAUTILUS_CATALOG_PATH:-nautilus_catalog}:/data/catalog
+    ports:
+      - "9090:9090"
+    networks: [ backend ]
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------------------------------------------
+  # OBSERVABILITY
+  # --------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=90d'
+    ports:
+      - "9091:9090"
+    networks: [ backend ]
+    restart: unless-stopped
+    logging: *default-logging
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: alertmanager
+    volumes:
+      - ./alertmanager/config.yml:/etc/alertmanager/config.yml:ro
+    command:
+      - '--config.file=/etc/alertmanager/config.yml'
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+    ports:
+      - "9093:9093"
+    networks: [ backend ]
+    restart: unless-stopped
+    logging: *default-logging
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks: [ backend ]
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------------------------------------------
+  # SHARED SERVICES
+  # --------------------------------------------------------------------------
+  catalog:
+    build:
+      context: .
+      dockerfile: services/catalog_service/Dockerfile
+    container_name: catalog
+    environment:
+      - CATALOG_ADDR=0.0.0.0:8080
+    ports:
+      - "8080:8080"
+    networks: [ backend ]
+    logging: *default-logging
+
+  indicator_keys:
+    build:
+      context: .
+      dockerfile: services/indicator_keys_service/Dockerfile
+    container_name: indicator_keys
+    environment:
+      - INDICATOR_KEYS_ADDR=0.0.0.0:8081
+    expose:
+      - "8081"
+    entrypoint: ["indicator_keys"]
+    depends_on:
+      catalog: { condition: service_started }
+    networks: [ backend ]
+    logging: *default-logging
+
+  # --------------------------------------------------------------------------
+  # BACKTEST
+  # --------------------------------------------------------------------------
+  backtest_runner:
+    build:
+      context: .
+      dockerfile: services/nautilus_service/Dockerfile
+    container_name: backtest_runner
+    depends_on:
+      redis: { condition: service_healthy }
+    command: backtest_runner --config /app/config/backtest.toml
+    environment:
+      - BYBIT_API_KEY=${BYBIT_API_KEY}
+      - BYBIT_API_SECRET=${BYBIT_API_SECRET}
+      - NAUTILUS_LOG=stdout=Info;nautilus_trading::strategy=Warn;nautilus_execution::order_manager=Warn;nautilus_portfolio::portfolio=Warn
+    volumes:
+      - ${NAUTILUS_CATALOG_PATH:-nautilus_catalog}:/data/catalog
+      - ./exports:/data/backtest_results
+    networks: [ backend ]
+    restart: "no"
+    profiles: [ backtest ]
+    logging: *default-logging
+
+  # --------------------------------------------------------------------------
+  # UI
+  # --------------------------------------------------------------------------
+  finplot_service:
+    deploy:
+      resources:
+        limits:
+          cpus: "6"
+          memory: 4g
+        reservations:
+          memory: 1g
+    build:
+      context: .
+      dockerfile: services/finplot_service/Dockerfile
+    container_name: finplot_service
+    depends_on:
+      redis: { condition: service_healthy }
+      nautilus_service: { condition: service_started }
+      catalog: { condition: service_started }
+      indicator_keys: { condition: service_started }
+    environment:
+      - QT_SCALE_FACTOR=1.1
+      - IN_DOCKER=true
+      # KasmVNC settings
+      - VNC_GEOMETRY=3440x1440
+      - VNC_PASSWORD=pass
+      - KASM_PORT=6901
+      # Redis
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      # Service endpoints
+      - INDICATOR_CATALOG_URL=http://catalog:8080/catalog
+      - INDICATOR_KEY_SERVER=http://indicator_keys:8081
+      # Strategy debug log directory
+      - STRATEGY_DEBUG_DIR=/shared/debug
+      - EXPORT_DIR=/exports
+      # Nautilus parquet catalog (read-only) — historical indicator source
+      - NAUTILUS_CATALOG_PATH=/data/catalog
+      - TZ=UTC
+      # PERF FIX: Reduce VNC encoder overhead
+      - KASM_MAX_FRAME_RATE=15
+      # PERF FIX: Qt under Xvnc — disable SHM (not supported), force software GL
+      - QT_X11_NO_MITSHM=1
+      - QT_XCB_NO_MITSHM=1
+      - QT_OPENGL=software
+    ports:
+      - "6901:6901"
+      - "8083:8083"
+    volumes:
+      - debug_data:/shared/debug
+      - ./exports:/exports
+      - ${NAUTILUS_CATALOG_PATH:-nautilus_catalog}:/data/catalog:ro
+    networks: [ backend ]
+    logging: *default-logging
+
+networks:
+  backend: { name: backend }
+
+volumes:
+  debug_data:
+  redis_data:
+  nautilus_catalog:
+  prometheus_data:
+  grafana_data:

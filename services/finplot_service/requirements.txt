@@ -1,0 +1,16 @@
+finplot==1.9.7
+# PyQt stack
+PyQt6==6.7.1
+PyQt6-Qt6==6.7.2
+PyQt6-sip==13.8.0
+pyqtgraph==0.13.3
+# Data
+pandas==2.2.2
+numpy==1.26.4
+polars==1.7.1
+pyarrow>=14.0.0
+# HTTP
+requests==2.32.3
+python-dotenv==1.0.1
+# Redis (nautilus_service live stream reader — Batch 6)
+redis>=5.0.0

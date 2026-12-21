@@ -1,0 +1,10 @@
+# SFP discovery analysis specification
+
+Recorded 17 December 2026, Dubai time, after inspecting interim episode counts and before generating or viewing any forward returns. The original preregistration fixes the windows, thresholds, and holdout.
+
+- Use the previous closed engine bar's held range and episode. Require 240 consecutive future one-minute engine bars and sufficient preceding one-minute data to estimate volatility. Timestamp all events on the trigger bar close.
+- Treat a strict price breach after an inside close as a sweep. An exact touch is C1. Record a non-reclaim sweep as C2 and keep it in the all-sweep primary arm. A C3 near miss approaches within the larger of two price ticks or 10% of the preceding five-minute volatility without touching. Count the arrival into that band.
+- For C4, translate both boundaries by a shared signed offset chosen once per episode. Draw its magnitude uniformly from 20% to 50% of the first valid held range width. The translation preserves width, direction, and timing. Use seed 20261216.
+- Match each real sweep to the nearest unused control within the same episode, side, four-hour UTC bucket, preceding volatility quartile, and level-age bucket. Age cut points are one hour, four hours, and one day. Break timestamp ties toward the earlier control.
+- The primary effect is the real sweep minus C3 contrast in first-passage payoff. Signed forward returns and C1, C2, and C4 are diagnostics. Use past rolling one-minute log return volatility over 1,440 bars, with at least 1,000 observed one-minute returns, then scale by the square root of the horizon. Use the stop-first bound for ambiguous intrabar paths.
+- Estimate the primary mean over matched pairs and cluster errors by range episode. Center daily sums and use 3,999 stationary bootstrap draws with a mean block length of seven calendar days. In each draw, take the largest one-sided statistic over the eligible grid using the observed cell's clustered standard error. Require three adjacent positive cells along the horizon, stop, or target axes. Report the real-minus-placebo contrast with its episode-clustered interval.

@@ -1,0 +1,76 @@
+{
+  "bars": "22x13",
+  "config": {
+    "aggregator": {
+      "price_tick": 0.5,
+      "profile_interval_ms": 30000,
+      "session_kinds": "DAILY,4H,RTH,GLOBEX"
+    },
+    "backtest": {
+      "liq_buffer_ticks": 1.0,
+      "maintenance_margin_pct": 0.005,
+      "oms_type": "hedging",
+      "size_slippage_factor_per_100k": 0.5
+    },
+    "data": {
+      "catalog_path": "/Volumes/ATM_project/nautilus_catalog",
+      "catalog_start_date": "2019-10-01",
+      "chunk_days": 7,
+      "end_date": "2024-08-14",
+      "model_funding": true,
+      "start_date": "2024-08-01"
+    },
+    "instrument": {
+      "instrument_id": "BTCUSD-INVERSE.BYBIT",
+      "product_type": "inverse"
+    },
+    "latency": {
+      "ack_to_fill_ms": 30,
+      "model": "fixed",
+      "submit_to_ack_ms": 50
+    },
+    "slippage": {
+      "fixed_ticks": 1,
+      "model": "probabilistic",
+      "prob_1_tick": 0.3,
+      "prob_no_slip": 0.6
+    },
+    "strategy": {
+      "label": "cctr_trader_tr22x13",
+      "risk_pct": 0.0,
+      "strategy_id": "cctr_trader",
+      "tick_reversal": 13.0,
+      "tick_trend": 22.0,
+      "trade_size": "10000"
+    }
+  },
+  "config_path": "experiments/configs/run029.toml",
+  "engine_version": "0.60.0",
+  "files": [
+    "cctr_trader_tr22x13_2024-08-01_2024-08-14.csv",
+    "equity_cctr_trader_tr22x13_2024-08-01_2024-08-14.csv",
+    "trade_entries_cctr_trader_tr22x13_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_exits_cctr_trader_tr22x13_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_partial_exits_cctr_trader_tr22x13_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_stats_by_label_cctr_trader_tr22x13_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv"
+  ],
+  "finished_at": "2026-12-19T13:13:57Z",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "label": "cctr_trader_tr22x13",
+  "open_interest_readings": 3744,
+  "period_end": "2024-08-14",
+  "period_start": "2024-08-01",
+  "problems": [],
+  "run_id": "run029",
+  "started_at": "2026-12-19T13:13:40Z",
+  "stats": {
+    "calmar": -7.8613202540123055,
+    "funding_usd": -2.60375,
+    "max_dd_pct": 0.12409573361616488,
+    "max_dd_usd": 7293.640098297493,
+    "round_trips": 718,
+    "total_pnl_usd": -7272.30814726751
+  },
+  "strategy": "cctr_trader",
+  "strategy_version": "2026-12-19-9931180"
+}

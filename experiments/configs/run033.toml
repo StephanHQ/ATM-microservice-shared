@@ -1,0 +1,51 @@
+# CCTR as the trader explains it in the video of 2021-12-08 (H019): candles of $22/$13, a
+# market order when the signal candle closes, the stop right behind its tail. The strategy
+# has no settings on purpose.
+
+[instrument]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+product_type  = "inverse"
+
+[strategy]
+strategy_id   = "cctr_trader"
+tick_trend    = 22.0
+tick_reversal = 13.0
+label         = "cctr_trader_tr22x13"
+# Always the same size, so that $1 of result is 0.01 % of a trade. Risking 1 % of the account
+# on stops this close (risk_pct = 0.01) uses the account up within about 50 to 120 trades.
+trade_size    = "10000"
+risk_pct      = 0.0
+
+[data]
+catalog_path        = "/Volumes/ATM_project/nautilus_catalog"
+catalog_start_date  = "2019-10-01"
+start_date    = "2024-08-01"
+end_date      = "2024-08-14"
+model_funding = true
+chunk_days    = 7
+
+[output]
+redis_url = "redis://localhost:6379"
+csv_path  = "exports"   # relative paths start at the repo root
+
+[slippage]
+model        = "probabilistic"
+fixed_ticks  = 1
+prob_no_slip = 0.60
+prob_1_tick  = 0.30
+
+[latency]
+model            = "fixed"
+submit_to_ack_ms = 50
+ack_to_fill_ms   = 30
+
+[aggregator]
+session_kinds        = "DAILY,4H,RTH,GLOBEX"
+profile_interval_ms  = 30000
+price_tick           = 0.5
+
+[backtest]
+oms_type = "hedging"
+size_slippage_factor_per_100k = 0.5
+maintenance_margin_pct = 0.005
+liq_buffer_ticks       = 1.0

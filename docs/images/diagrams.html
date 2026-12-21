@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The diagrams of the README</title>
+<!-- The two diagrams of the README, drawn as pictures by diagrams.py, because the GitHub app on phones doesn't show Mermaid. Same colours and font as the chart pages. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>
+:root{--bg:#1a0f1f;--field:#241729;--line:#3b2b42;--ink:#f6f0f8;--soft:#c1b3ca;--claude:#3a9fd6;--slow:#8f7aa8;--rust:#c48a2a;--python:#3a9fd6}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);font:400 16px/1.3 Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;display:grid;gap:24px;justify-content:start}
+.diagram{position:relative;width:520px;padding:18px;background:var(--bg)}
+.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wire{fill:none;stroke:var(--soft);stroke-width:1.6;stroke-linejoin:round}
+.label{fill:var(--soft);font:400 15px Inter,sans-serif}
+.group{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px 14px}
+.fast{border-color:color-mix(in srgb,var(--claude) 60%,transparent)}
+.slow{border-color:color-mix(in srgb,var(--slow) 70%,transparent)}
+.head{font-size:16px;color:var(--soft);margin-bottom:12px}
+.head b{color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;row-gap:34px}
+.between{height:46px}
+.node{display:flex;flex-direction:column;justify-content:center;min-height:62px;padding:9px 12px;border-radius:9px;background:var(--field);border:1.5px solid var(--line)}
+.node b{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:600}
+.node span{display:block;font-size:16px;color:var(--soft)}
+.node i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 13px/22px Inter,sans-serif;text-align:center}
+.fast .node{border-color:color-mix(in srgb,var(--claude) 75%,transparent)}
+.node.edge{background:var(--slow);border-color:var(--slow)}
+.node.edge b,.node.edge span{color:var(--bg)}
+.rust{border-color:var(--rust)}
+.python{border-color:var(--python)}
+.legend{display:flex;align-items:center;justify-content:center;gap:18px;font-size:16px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend span::before{content:"";width:14px;height:14px;border-radius:4px;border:2px solid currentColor}
+.legend .rust{color:var(--rust)}
+.legend .python{color:var(--python)}
+.legend .rust,.legend .python{font-weight:600}
+</style>
+</head>
+<body>
+
+<section class="diagram" id="idea_to_edge">
+  <div class="group fast" id="fast">
+    <p class="head"><b>With Claude:</b> minutes, for every idea</p>
+    <div class="grid">
+      <div class="node" id="idea"><b><i>1</i>Idea</b><span>mine, in plain words</span></div>
+      <div class="node" id="rule"><b><i>2</i>Exact rule</b><span>Claude writes it</span></div>
+      <div class="node" id="trades"><b><i>4</i>The trades</b><span>Claude shows them</span></div>
+      <div class="node" id="check"><b><i>3</i>Quick check</b><span>Claude runs it</span></div>
+    </div>
+  </div>
+  <div class="between"></div>
+  <div class="group slow" id="slow">
+    <p class="head"><b>Hours and months,</b> only for what is left</p>
+    <div class="grid">
+      <div class="node" id="break"><b><i>5</i>Break it</b><span>search for mistakes</span></div>
+      <div class="node" id="full"><b><i>6</i>Full backtest</b><span>Rust, NautilusTrader</span></div>
+      <div class="node" id="fresh"><b><i>7</i>New prices</b><span>one single test</span></div>
+      <div class="node edge" id="edge"><b>Edge</b><span>earns after all costs</span></div>
+    </div>
+  </div>
+  <svg class="wires"></svg>
+</section>
+
+<section class="diagram" id="microservices">
+  <div class="grid">
+    <div class="node" id="data"><b>Price files</b><span>every trade since 2019</span></div>
+    <div class="node python" id="quick"><b>Quick check</b><span>Python</span></div>
+    <div class="node rust" id="engine"><b>Engine</b><span>Rust, NautilusTrader</span></div>
+    <div class="node rust" id="rules"><b>Trading rules</b><span>and indicators, Rust</span></div>
+    <div class="node" id="bus"><b>Message bus</b><span>Redis</span></div>
+    <div class="node" id="watch"><b>Monitoring</b><span>Prometheus, Grafana</span></div>
+    <div class="node python" id="chart"><b>Chart app</b><span>Python</span></div>
+    <div class="legend"><span class="rust">Rust</span><span class="python">Python</span></div>
+  </div>
+  <svg class="wires"></svg>
+</section>
+
+<script>
+const NS = "http://www.w3.org/2000/svg", GAP = 3;
+
+function draw(section, wires) {
+  const svg = section.querySelector(".wires"), origin = svg.getBoundingClientRect();
+  svg.innerHTML = `<defs><marker id="${section.id}-head" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c1b3ca"/></marker></defs>`;
+  const box = id => {
+    const r = document.getElementById(id).getBoundingClientRect();
+    return {l: r.left - origin.left, r: r.right - origin.left, t: r.top - origin.top, b: r.bottom - origin.top,
+            cx: (r.left + r.right) / 2 - origin.left, cy: (r.top + r.bottom) / 2 - origin.top, w: r.width};
+  };
+  const add = (tag, attributes, content) => {
+    const element = document.createElementNS(NS, tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    if (content) element.textContent = content;
+    svg.appendChild(element);
+  };
+  for (const [points, label] of wires(box)) {
+    add("path", {d: "M" + points.map(p => p.join(" ")).join(" L"), class: "wire", "marker-end": `url(#${section.id}-head)`});
+    if (label) add("text", {x: label[0], y: label[1], class: "label", "dominant-baseline": "middle"}, label[2]);
+  }
+}
+
+document.fonts.ready.then(() => {
+  draw(document.getElementById("idea_to_edge"), box => {
+    const [idea, rule, check, trades, fast, slow, full, fresh] = ["idea", "rule", "check", "trades", "fast", "slow", "full", "fresh"].map(box);
+    const [brk, edge] = ["break", "edge"].map(box), row = (fresh.t + full.b) / 2;
+    return [
+      [[[idea.r + GAP, idea.cy], [rule.l - GAP, rule.cy]]],
+      [[[rule.cx, rule.b + GAP], [check.cx, check.t - GAP]]],
+      [[[check.l - GAP, check.cy], [trades.r + GAP, trades.cy]]],
+      [[[trades.cx, trades.t - GAP], [idea.cx, idea.b + GAP]], [idea.cx + 10, (idea.b + trades.t) / 2, "next question"]],
+      [[[fast.cx, fast.b + GAP], [slow.cx, slow.t - GAP]], [fast.cx + 10, (fast.b + slow.t) / 2, "candidate"]],
+      [[[brk.r + GAP, brk.cy], [full.l - GAP, full.cy]]],
+      [[[full.cx, full.b + GAP], [full.cx, row], [fresh.cx, row], [fresh.cx, fresh.t - GAP]]],
+      [[[fresh.r + GAP, fresh.cy], [edge.l - GAP, edge.cy]]],
+    ];
+  });
+  draw(document.getElementById("microservices"), box => {
+    const [data, quick, engine, rules, bus, watch, chart] = ["data", "quick", "engine", "rules", "bus", "watch", "chart"].map(box);
+    const side = engine.l + 0.8 * engine.w, row = (engine.b + watch.t) / 2;
+    return [
+      [[[data.r + GAP, data.cy], [quick.l - GAP, quick.cy]]],
+      [[[data.cx, data.b + GAP], [engine.cx, engine.t - GAP]]],
+      [[[rules.l - GAP, rules.cy], [engine.r + GAP, engine.cy]]],
+      [[[engine.cx, engine.b + GAP], [bus.cx, bus.t - GAP]]],
+      [[[side, engine.b + GAP], [side, row], [watch.cx, row], [watch.cx, watch.t - GAP]]],
+      [[[bus.cx, bus.b + GAP], [chart.cx, chart.t - GAP]]],
+    ];
+  });
+  window.drawn = true;
+});
+</script>
+</body>
+</html>

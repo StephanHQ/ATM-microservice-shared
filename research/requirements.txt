@@ -1,0 +1,7 @@
+# For the quick checks, with Python 3.10 or newer: pip install -r research/requirements.txt
+numba>=0.60
+numpy>=1.26
+pandas>=2.2
+pyarrow>=16
+pytest>=8
+scikit-learn>=1.5

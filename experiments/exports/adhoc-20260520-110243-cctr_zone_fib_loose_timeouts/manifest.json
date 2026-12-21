@@ -1,0 +1,33 @@
+{
+  "run_id": "adhoc-20260520-110243-cctr_zone_fib_loose_timeouts",
+  "strategy": "cctr_zone_fib",
+  "label": "cctr_zone_fib_loose_timeouts",
+  "strategy_version": "unrecorded",
+  "engine_version": "0.56.0",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "bars": "44x26",
+  "period_start": "2024-08-01",
+  "period_end": "2024-08-14",
+  "started_at": null,
+  "finished_at": "2026-05-20T11:02:43Z",
+  "stats": {
+    "total_pnl_usd": 1606.4241,
+    "round_trips": 38,
+    "max_dd_usd": 2783.1159,
+    "max_dd_pct": 0.047659,
+    "calmar": 21.502252
+  },
+  "files": [
+    "cctr_zone_fib_loose_timeouts_2024-08-01_2024-08-14.csv",
+    "equity_cctr_zone_fib_loose_timeouts_2024-08-01_2024-08-14.csv",
+    "trade_entries_cctr_zone_fib_loose_timeouts_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_exits_cctr_zone_fib_loose_timeouts_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_partial_exits_cctr_zone_fib_loose_timeouts_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_stats_by_label_cctr_zone_fib_loose_timeouts_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv"
+  ],
+  "problems": [],
+  "config_path": null,
+  "config": null,
+  "note": "No trading fees were charged. Commit 252f7f9 was checked out, with unknown edits",
+  "labelled_afterwards": "2026-12-19"
+}

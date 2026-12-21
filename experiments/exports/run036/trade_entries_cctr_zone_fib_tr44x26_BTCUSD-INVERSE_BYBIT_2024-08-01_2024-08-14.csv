@@ -1,0 +1,60 @@
+trade_id,entry_ts_ms,direction,tier,label,level_count,top_level_name,has_sfp,sfp_depth,div_cvd_fine,div_obv_fine,div_oi_fine,div_cvd_med,div_obv_med,div_oi_med,tent_cvd_fine,tent_obv_fine,tent_oi_fine,div_confirmed_count,div_tentative_count,absorption_ratio,trap_oi_change_pct,vol_ratio,wick_ratio,body_pct,acr_5m,acr_10m,sl_distance_pct,sl_distance_acr,tp1_distance_acr,tp2_distance_acr,retest_count,near_prev_sl,session,hour_utc,raw_tp1_dist,eff_tp1_dist,fee_gate_passed,vwap_distance_pct,vwap_slope_5m,price_vs_vwap,vwap_distance_acr,bars_since_color_change,run_id,strategy,strategy_version,engine_version
+1,1722475404523,Short,,Short: zfib(sessHigh|Micro) fib(0.382) zp(abs) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.004041,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+2,1722478628409,Short,,Short: zfib(SP(GLOBEX)|Micro) fib(0.5) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.004176,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+3,1722479735667,Short,,Short: retest(2) + zfib(aVWAP-H#0|Micro) fib(0.382) zp(abs) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.004471,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+4,1722523971701,Short,,Short: zfib(SP(4H)|Micro) fib(0.382) zp(sfp) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.004845,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+5,1722546189700,Long,,Long: zfib(SP(4H)|Micro) fib(0.382) zp(sfp+abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.005145,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+6,1722611596899,Long,,Long: retest(1) + zfib(SP(4H)|Micro) fib(0.618-0.66) zp(sfp+abs) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.009214,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+7,1722620058335,Short,,Short: zfib(aVWAP-H#2|Micro) fib(0.5) zp(sfp) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.004840,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+8,1722707464556,Short,,Short: zfib(aVWAP-L#0|Micro) fib(0.5) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.005891,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+9,1722820227918,Short,,Short: zfib(SP(4H)|Micro) fib(0.618-0.66) zp(abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.016394,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+10,1722821538755,Short,,Short: zfib(aVWAP-H#3|Micro) fib(0.5) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.024668,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+11,1722835235347,Short,,Short: zfib(SP(4H)|Micro) fib(0.382) zp(sfp) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.010614,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+12,1722835913546,Long,,Long: zfib(SP(4H)|Micro) fib(0.382) zp(sfp) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.012248,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+13,1722838560608,Short,,Short: zfib(SP(4H)|Micro) fib(0.382) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.018099,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+14,1722838771983,Short,,Short: zfib(SP(4H)|Micro) fib(0.382) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.018351,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+15,1722839356645,Short,,Short: zfib(SP(4H)|Micro) fib(0.618-0.66) zp(sfp) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.022384,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+16,1722843080259,Long,,Long: zfib(SP(4H)|Micro) fib(0.382) zp(sfp+abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.024720,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+17,1722857355851,Short,,Short: zfib(aVWAP-L#4|Micro) fib(0.382) zp(sfp+abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.014630,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+18,1722864698229,Long,,Long: zfib(aVWAP-H#0|Micro) fib(0.618-0.66) zp(sfp) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.016822,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+19,1722865474752,Short,,Short: zfib(aVWAP-H#0|Micro) fib(0.382) zp(sfp) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.022672,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+20,1722869436844,Short,,Short: zfib(SP(4H)|Micro) fib(0.382) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.023355,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+21,1722879496646,Long,,Long: zfib(aVWAP-H#1|Micro) fib(0.618-0.66) zp(sfp+abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.010298,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+22,1722886268503,Long,,Long: zfib(SP(4H)|Micro) fib(0.382) zp(sfp) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.010792,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+23,1722896859410,Short,,Short: retest(1) + zfib(aVWAP-L#1|Micro) fib(0.786) zp(sfp) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.008900,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+24,1722905108216,Long,,Long: zfib(SP(4H)|Micro) fib(0.786) zp(abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.008090,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+25,1722907641568,Short,,Short: zfib(SP(4H)|Micro) fib(0.382) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.008558,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+26,1722913386316,Long,,Long: zfib(aVWAP-L#1|Micro) fib(0.618-0.66) zp(abs) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.005496,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+27,1722920474802,Long,,Long: retest(3) + zfib(SP(4H)|Micro) fib(0.618-0.66) zp(sfp) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.005156,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+28,1722926305954,Short,,Short: zfib(SP(4H)|Micro) fib(0.786) zp(sfp+abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.004887,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+29,1722942822575,Short,,Short: retest(1) + zfib(SP(4H)|Micro) fib(0.382) zp(bigdelta) div(both),,,,,,,,,,,,,,,,,,,,,,,0.005651,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+30,1722951354530,Long,,Long: zfib(SP(4H)|Micro) fib(0.382) zp(sfp) div(both),,,,,,,,,,,,,,,,,,,,,,,0.006903,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+31,1722953883213,Short,,Short: retest(1) + zfib(SP(4H)|Micro) fib(0.786) zp(abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.010963,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+32,1722966139394,Short,,Short: zfib(SP(4H)|Micro) fib(0.382) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.005489,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+33,1722979444796,Short,,Short: retest(1) + zfib(aVWAP-H#4|Micro) fib(0.382) zp(sfp) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.006762,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+34,1722983911965,Short,,Short: zfib(aVWAP-L#4|Micro) fib(0.382) zp(sfp) div(both),,,,,,,,,,,,,,,,,,,,,,,0.005913,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+35,1722992854599,Long,,Long: zfib(SP(4H)|Micro) fib(0.382) zp(sfp+abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.006041,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+36,1723001017231,Short,,Short: retest(1) + zfib(SP(4H)|Micro) fib(0.382) zp(sfp+abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.005639,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+37,1723011753916,Short,,Short: zfib(aVWAP-H#1|Micro) fib(0.382) zp(sfp) div(both),,,,,,,,,,,,,,,,,,,,,,,0.004675,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+38,1723028019942,Short,,Short: zfib(SP(4H)|Micro) fib(0.618-0.66) zp(abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.004037,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+39,1723037617377,Long,,Long: zfib(aVWAP-L#2|Micro) fib(0.382) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.004708,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+40,1723043491756,Short,,Short: zfib(SP(4H)|Micro) fib(0.618-0.66) zp(sfp+abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.008552,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+41,1723048556273,Long,,Long: zfib(aVWAP-H#0|Micro) fib(0.618-0.66) zp(sfp) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.005480,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+42,1723060406975,Short,,Short: retest(1) + zfib(SP(RTH)|Micro) fib(0.382) zp(abs) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.005126,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+43,1723061279395,Long,,Long: retest(1) + zfib(SP(RTH)|Micro) fib(0.786) zp(sfp+abs) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.005195,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+44,1723081547276,Short,,Short: retest(2) + zfib(SP(RTH)|Micro) fib(0.382) zp(sfp) div(both),,,,,,,,,,,,,,,,,,,,,,,0.009070,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+45,1723088415106,Long,,Long: retest(1) + zfib(SP(RTH)|Micro) fib(0.786) zp(sfp) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.009967,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+46,1723115309257,Long,,Long: zfib(aVWAP-L#4|Micro) fib(0.382) zp(sfp+abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.002749,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+47,1723118644338,Long,,Long: retest(1) + zfib(aVWAP-L#0|Micro) fib(0.618-0.66) zp(sfp) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.003468,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+48,1723122111041,Long,,Long: zfib(SP(4H)|Micro) fib(0.5) zp(abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.007661,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+49,1723156233872,Long,,Long: zfib(aVWAP-L#0|Micro) fib(0.382) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.008356,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+50,1723158955725,Short,,Short: zfib(SP(4H)|Micro) fib(0.382) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.008531,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+51,1723202424576,Short,,Short: zfib(aVWAP-H#2|Micro) fib(0.618-0.66) zp(sfp+abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.004967,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+52,1723203830456,Long,,Long: zfib(SP(4H)|Micro) fib(0.5) zp(sfp) div(both),,,,,,,,,,,,,,,,,,,,,,,0.004573,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+53,1723310294416,Long,,Long: retest(1) + zfib(SP(4H)|Micro) fib(0.382) zp(sfp) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.002088,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+54,1723424450734,Long,,Long: zfib(SP(RTH)|Micro) fib(0.5) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.005897,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+55,1723426595719,Short,,Short: zfib(sessOpen|Micro) fib(0.5) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.006503,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+56,1723467387057,Short,,Short: zfib(SP(4H)|Micro) fib(0.382) zp(abs) div(both),,,,,,,,,,,,,,,,,,,,,,,0.004046,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+57,1723472463894,Short,,Short: retest(1) + zfib(SP(4H)|Micro) fib(0.5) zp(abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.010215,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+58,1723509601265,Long,,Long: zfib(aVWAP-L#0|Micro) fib(0.382) zp(sfp+abs) div(prior↔zone),,,,,,,,,,,,,,,,,,,,,,,0.004629,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0
+59,1723554828616,Long,,Long: zfib(aVWAP-L#2|Micro) fib(0.382) zp(sfp) div(zone↔fib),,,,,,,,,,,,,,,,,,,,,,,0.004541,,,,,,,,,,,,,,,,run036,cctr_zone_fib,2026-12-19-7bc4dbd,0.60.0

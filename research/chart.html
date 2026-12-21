@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@TITLE@@</title>
+<meta name="claude:search" content="@@SEARCH@@">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400&family=Inter:wght@400;600&display=swap">
+<style>
+/* Filled by research/chart.py. One night palette in both themes: price is neutral, blue won, pink lost, amber comes from volume. */
+:root{color-scheme:dark;--bg:#1a0f1f;--field:#241729;--line:#3b2b42;--ink:#f6f0f8;--soft:#c1b3ca;--up:#efe6f3;--down:#8f7aa8;--win:#3a9fd6;--loss:#e8657f;--volume:#c48a2a;--side:max(16px,2vw)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header,.bar,.entries,footer{max-width:1480px;margin-inline:auto;padding-inline:var(--side)}
+h1{font:300 clamp(22px,2.3vw,32px)/1.18 "Inter Tight",Inter,sans-serif;margin:0;max-width:48ch;text-wrap:balance}
+h2{font:300 24px/1.15 "Inter Tight",Inter,sans-serif;margin:0}
+header{padding-block:20px 10px}
+#verdict{margin:8px 0 0;color:var(--soft);max-width:100ch}
+b{color:var(--ink);font-weight:600}
+button,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;min-height:44px}
+:is(button,select,canvas,a):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px 14px;padding-block:6px 14px}
+#versions{grid-column:span 2}
+.bar label{display:grid;gap:2px;font-size:14px;color:var(--soft)}
+select{width:100%;height:44px;padding:0 34px 0 12px;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c1b3ca' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;text-overflow:ellipsis;color:var(--ink)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 356px;border-block:1px solid var(--line)}
+canvas{display:block;width:100%}
+#chart{height:clamp(460px,64vh,720px);cursor:crosshair;touch-action:pan-y}
+#curve{height:150px;cursor:pointer;touch-action:pan-y}
+.chart,#plot{position:relative}
+#head{position:absolute;left:var(--side);top:12px;pointer-events:none}
+#head strong{display:block;font:300 clamp(20px,2.2vw,27px)/1.15 "Inter Tight",Inter,sans-serif}
+#head span{color:var(--soft);font-size:15px}
+#nav{position:absolute;right:12px;top:10px;z-index:1;display:flex;gap:2px}
+#nav button{min-width:44px;padding:0 13px;background:var(--field);border-radius:6px}
+#nav button:hover{background:var(--line)}
+#nav button:disabled{opacity:.4;cursor:default}
+#tip{position:absolute;pointer-events:none;background:#0f0713;border:1px solid var(--line);border-radius:6px;padding:8px 11px;font-size:13.5px;line-height:1.5;white-space:nowrap;z-index:2}
+#tip b{font-variant-numeric:tabular-nums}
+#tip div{display:flex;justify-content:space-between;gap:18px;color:var(--soft)}
+.shown{display:flex;flex-wrap:wrap;gap:0 4px;padding:4px calc(var(--side) - 10px);border-top:1px solid var(--line);font-size:15px}
+.shown button,.shown span{display:flex;align-items:center;gap:8px;padding:0 10px;min-height:44px;border-radius:6px}
+.shown span{color:var(--soft)}
+.shown button[aria-pressed=false]{color:var(--soft);text-decoration:line-through}
+.shown button[aria-pressed=false] svg{opacity:.35}
+.shown button:hover{background:var(--field)}
+.shown svg{flex:none}
+.sum{border-top:1px solid var(--line)}
+#lead{margin:0;padding:12px var(--side) 4px;color:var(--soft)}
+#panel{border-left:1px solid var(--line);padding:16px 20px 22px}
+#panel .big{margin:2px 0 0;font:300 34px/1.15 "Inter Tight",Inter,sans-serif;color:var(--ink)}
+#panel p{margin:4px 0 0;color:var(--soft);font-size:15px}
+h3{font:600 16px/1.5 Inter,sans-serif;margin:0}
+#panel h3{margin-top:18px}
+#panel table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px;font-variant-numeric:tabular-nums}
+#panel td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+#panel td+td{text-align:end;padding-inline-start:12px}
+#panel td+td+td{color:var(--soft)}
+.entries{padding-block:36px 8px}
+.entries>p{margin:6px 0 10px;color:var(--soft)}
+.scroll{overflow-x:auto}
+#list{width:100%;min-width:700px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#list th{font-weight:400;font-size:14px;color:var(--soft);text-align:start;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+#list td{padding:0 14px 0 0;border-bottom:1px solid var(--line);white-space:nowrap}
+#list :is(th,td).n{text-align:end}#list .n+*{padding-inline-start:18px}
+#list button{padding:0 8px;margin-inline-start:-8px;border-radius:6px;text-decoration:underline;text-decoration-color:var(--down);text-underline-offset:4px}
+#list tr.now td{background:var(--field)}
+#list svg{vertical-align:-1px;margin-inline-end:8px}
+footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 48px;padding-block:40px 56px;color:var(--soft);font-size:15px}
+footer p{margin:2px 0 0}
+@media(max-width:1020px){.stage{grid-template-columns:minmax(0,1fr)}#panel{border:0;border-top:1px solid var(--line);padding-inline:var(--side);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 36px;align-items:start}#panel h3{margin-top:0}}
+@media(max-width:820px){footer{grid-template-columns:minmax(0,1fr)}.bar{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}#versions{grid-column:1/-1}#nav{position:static;flex-wrap:wrap;padding:8px var(--side) 0}}
+@media(max-width:620px){#panel{display:block}#panel h3{margin-top:18px}#nav button{padding:0 10px}.shown{font-size:14px}.shown button,.shown span{padding:0 7px;gap:6px}.shown span{min-height:34px}select{padding:0 26px 0 9px;background-position:right 9px center}}
+@media(max-width:400px){#nav button{padding:0 7px;font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="question"></h1>
+  <p id="verdict"></p>
+</header>
+<div class="bar">
+  <label id="versions">Version<select id="which"></select></label>
+  <label>Side<select id="side"></select></label>
+  <label>Result<select id="how"></select></label>
+  <label>Year<select id="year"></select></label>
+</div>
+<section class="stage" id="stage">
+  <div class="chart">
+    <div id="nav" role="group" aria-label="Move through the chart">
+      <button id="prev" aria-label="Previous trade">‹ Previous</button>
+      <button id="next" aria-label="Next trade">Next ›</button>
+      <button id="less" aria-label="Show more candles">−</button>
+      <button id="more" aria-label="Show fewer candles">+</button>
+      <button id="back">Recentre</button>
+    </div>
+    <div id="plot">
+      <canvas id="chart" tabindex="0" role="application" aria-label="Candles, levels and the chosen trade"></canvas>
+      <div id="head"><strong></strong><span></span></div>
+      <div id="tip" hidden></div>
+    </div>
+    <div class="shown" id="shown" role="group" aria-label="What the chart shows"></div>
+    <div class="sum"><p id="lead"></p><canvas id="curve" role="img" aria-label="Results of all trades added up over time"></canvas></div>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</section>
+<section class="entries">
+  <h2>The trades</h2>
+  <p id="listed"></p>
+  <div class="scroll"><table id="list"></table></div>
+</section>
+<footer>
+  <div><h3>How the money is counted</h3><p>Every trade stands on its own and always uses $10,000. Nothing is compounded. Trades can overlap, and a new trade never moves the stop of an older one. A market order costs $5.50, a limit order at a target $2, and funding is added. The deepest fall counts closed trades only.</p></div>
+  <div><h3>What the chart shows</h3><p id="shows"></p></div>
+  <div><h3>Which trades</h3><p id="notes"></p></div>
+</footer>
+<script type="application/json" id="data">@@DATA@@</script>
+<script type="text/plain" id="candles">@@CANDLES@@</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const css=getComputedStyle(document.documentElement), C=n=>css.getPropertyValue('--'+n).trim();
+const INK=C('ink'),SOFT=C('soft'),BG=C('bg'),LINE=C('line'),UP=C('up'),DOWN=C('down'),WIN=C('win'),LOSS=C('loss'),VOLUME=C('volume');
+const D=JSON.parse($('data').textContent), T=D.trades, tone=e=>e.net>0?WIN:LOSS;
+const F={which:0,side:'',how:'',year:''}, S={price:true,volume:true,vwap:true};
+let K=null, sel=null, match=[], v0=0, v1=80, hover=null, marks=[], plot={W:1,slot:1,P:[0,1]};
+
+// ---------------------------------------------------------------- words
+const at=t=>new Date(D.zero+t*100), form=o=>{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o});return v=>f.format(v)};
+const dmy=form({day:'numeric',month:'short',year:'numeric'}),dm=form({day:'numeric',month:'short'}),hm=form({hour:'2-digit',minute:'2-digit'}),hms=form({hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const year=e=>at(e.t).getUTCFullYear(), HOW=['Stopped','Half at the target, the rest stopped','Target','Closed by time'], SIDE=e=>e.s>0?'Long':'Short';
+const usd=v=>{const a=Math.abs(v);return(v<0?'−':'')+'$'+a.toLocaleString('en-US',{minimumFractionDigits:a%1?2:0,maximumFractionDigits:2})};
+const money=v=>(v<0?'−':'+')+'$'+Math.abs(v).toLocaleString('en-US',Math.abs(v)<1000?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0});
+const took=t=>(t<600?`${(t/10).toFixed(t<100?1:0)} s`:t<36000?`${Math.floor(t/600)} min`:t<864000?`${Math.floor(t/36000)} h ${Math.floor(t%36000/600)} min`:`${Math.floor(t/864000)} d ${Math.floor(t%864000/36000)} h`).replaceAll(' ','\u00a0');
+const plain=v=>v===null?'–':Math.abs(v)>=1000?v.toLocaleString('en-US',{maximumFractionDigits:0}):String(+v.toPrecision(3)).replace('-','−');
+const many=(n,w)=>`${n.toLocaleString('en-US')} ${w}${n===1?'':'s'}`, part=(p,e)=>`${(Math.abs(p/e.p-1)*100).toFixed(2)} %`;
+
+// ---------------------------------------------------------------- data
+async function unpack(){
+  const zipped=Uint8Array.from(atob($('candles').textContent.trim()),c=>c.charCodeAt(0));
+  const raw=new Uint8Array(await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const n=raw.length/4, rows=n/D.columns, out=[];
+  for(let k=0;k<D.columns;k++){const a=new Int32Array(rows);let v=0;for(let i=0;i<rows;i++){const j=k*rows+i;v=(v+(raw[j]|raw[n+j]<<8|raw[2*n+j]<<16|raw[3*n+j]<<24))|0;a[i]=v}out.push(a)}
+  const [time,start,open,high,low,close,delta,vwap,interest]=out; K={time,start,open,high,low,close,delta,vwap,interest};
+}
+/** Position of a moment on the axis: number of the candle in the window, plus the part of it that had passed. */
+function place(e,t){
+  let a=e.a,z=e.a+e.n-1; if(t>K.time[z]) return e.n; while(a<z){const m=a+z>>1; if(K.time[m]>=t) z=m; else a=m+1}
+  const long=K.time[a]-K.start[a]; return a-e.a+Math.min(1,Math.max(0,long?(t-K.start[a])/long:1));
+}
+const fits=e=>e.v===+F.which&&(F.side===''||e.s===+F.side)&&(F.year===''||year(e)===+F.year)&&(F.how===''||(F.how==='won'?e.net>0:F.how==='lost'?e.net<=0:e.how===+F.how));
+
+// ---------------------------------------------------------------- drawing
+const cv=$('chart'),g=cv.getContext('2d'),ov=$('curve'),q=ov.getContext('2d'),AXIS=w=>w<620?56:64;
+function fit(c,x){const w=c.clientWidth,h=c.clientHeight,d=window.devicePixelRatio||1,W=Math.round(w*d),H=Math.round(h*d);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H} x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[w,h]}
+function ticks(a,b,n){const raw=(b-a)/n||1,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].find(k=>k*p>=raw)*p,o=[];for(let v=Math.ceil(a/s)*s;v<=b;v+=s)o.push(+v.toPrecision(12));return o}
+const font=(size,weight=400)=>`${weight} ${size}px Inter, system-ui, sans-serif`;
+function say(x,text,px,py,{align='left',size=13,color=INK,weight=400}={}){x.font=font(size,weight);x.textAlign=align;x.textBaseline='middle';x.lineJoin='round';x.lineWidth=4;x.strokeStyle=BG;x.strokeText(text,px,py);x.fillStyle=color;x.fillText(text,px,py)}
+function line(x,pts,color,width,dash=[]){x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.strokeStyle=color;x.lineWidth=width;x.lineJoin=x.lineCap=dash.length?'butt':'round';x.setLineDash(dash);x.stroke();x.setLineDash([])}
+const level=(y,a,z,color,width,dash)=>{y=Math.round(y)+(width%2?.5:0);line(g,[[a,y],[z,y]],color,width,dash)};
+/** An arrow up or down: filled = won, outline = lost. */
+function arrow(x,px,py,side,r,e){
+  const path=()=>{x.beginPath();x.moveTo(px,py-side*r);x.lineTo(px+r,py+side*r*.8);x.lineTo(px-r,py+side*r*.8);x.closePath()};
+  x.lineJoin='round';path();x.lineWidth=5;x.strokeStyle=BG;x.stroke();x.fillStyle=e.net>0?tone(e):BG;x.fill();path();x.lineWidth=1.7;x.strokeStyle=tone(e);x.stroke();
+}
+
+function draw(){
+  const [w,h]=fit(cv,g), e=sel; marks=[]; heading(); curve(); if(!K||!e) return;
+  const small=w<620, W=w-AXIS(w), foot=24, u=h-foot, o=e.a, from=Math.max(0,Math.floor(v0)), to=Math.min(e.n,Math.ceil(v1)), slot=W/(v1-v0), x=i=>(i-v0)*slot;
+  let lo=Infinity,hi=-Infinity,interest=false; for(let i=from;i<to;i++){lo=Math.min(lo,K.low[o+i]);hi=Math.max(hi,K.high[o+i]);interest||=K.interest[o+i]>0}
+  if(hi<lo) return; lo/=10; hi/=10;
+  const room=small?56:70, below=interest?2:1, P=[small?66:74,u-below*(room+28)-22], N=k=>[u-(below-k)*(room+28)+22,u-(below-k-1)*(room+28)-6];
+  for(const p of [e.stop,e.target,e.half]) if(p!==null){const far=(hi-lo)*1.1; if(p<lo&&lo-p<far)lo=p; if(p>hi&&p-hi<far)hi=p}
+  const pad=(hi-lo)*26/(P[1]-P[0]-52)||1; lo-=pad; hi+=pad; const y=v=>P[1]-(v-lo)/(hi-lo)*(P[1]-P[0]); plot={W,u,P,slot,x,y,lo,hi};
+  const commas=v=>v.toLocaleString('en-US',{maximumFractionDigits:2}).replace('-','−');
+  ticks(lo,hi,small?5:6).forEach(v=>{level(y(v),0,W,LINE,1);say(g,commas(v),W+7,y(v),{color:SOFT})});
+  timeAxis(e,x,W,h,foot,from,to);
+
+  const only=(a,z)=>{g.restore();g.save();g.beginPath();g.rect(0,a,W,z-a);g.clip()}; g.save(); only(P[0]-10,P[1]+20);
+  const E={fill:place(e,e.t),half:e.h===null?null:place(e,e.h),out:place(e,e.x)}, labels=[], words=box(e,E,x,y,W);
+  // levels from the start of the day of the entry on, the idea's own lines over the whole chart
+  const large=D.candles==='4h'||D.candles==='1D', midnight=Math.floor((D.zero/100+e.t)/864000)*864000-D.zero/100, first=large?0:Math.max(0,x(place(e,midnight)));
+  D.levels.forEach((name,k)=>{const p=e.levels[k], vol=/VA|POC/.test(name); if(p===null||!S[vol?'volume':'price']||p<lo||p>hi) return;
+    g.globalAlpha=.85; level(y(p),first,W,vol?VOLUME:SOFT,1,vol?[6,4]:[2,4]); g.globalAlpha=1; labels.push({y:y(p),text:name,color:vol?VOLUME:SOFT})});
+  for(const [name,p] of e.lines) if(p>=lo&&p<=hi){level(y(p),0,W,INK,1);labels.push({y:y(p),text:name,color:INK,strong:true})}
+  if(S.vwap&&!large){let pts=[],last=null;const end=()=>{if(pts.length>1)line(g,pts,VOLUME,2);last=pts.at(-1)??last;pts=[]};
+    for(let i=from;i<to;i++){const v=K.vwap[o+i]/10,new_day=i>from&&Math.floor((D.zero/100+K.time[o+i]-1)/864000)!==Math.floor((D.zero/100+K.time[o+i-1]-1)/864000);if(new_day)end();if(v)pts.push([x(i+1),y(v)])} end();
+    if(last&&last[0]>W-30&&last[1]>P[0]&&last[1]<P[1])labels.push({y:last[1],text:'VWAP',color:VOLUME})}
+  if(slot>=2.2){const bw=Math.max(1,Math.min(17,Math.round(slot*.7)));
+    for(let i=from;i<to;i++){const cx=x(i+.5),a=K.open[o+i]/10,c=K.close[o+i]/10,t=y(Math.max(a,c)),f=y(Math.min(a,c)); g.fillStyle=c>=a?UP:DOWN;
+      g.fillRect(Math.round(cx)-(slot>7?1:.5),y(K.high[o+i]/10),slot>7?2:1,y(K.low[o+i]/10)-y(K.high[o+i]/10)); g.fillRect(Math.round(cx-bw/2),t,bw,Math.max(1,f-t))}}
+  else {g.fillStyle=UP; for(let i=from;i<to;i++) g.fillRect(Math.floor(x(i)),y(K.high[o+i]/10),Math.max(1,Math.ceil(slot)),Math.max(1,y(K.low[o+i]/10)-y(K.high[o+i]/10)))}
+
+  // CVD and open interest
+  only(P[1]+20,u); let sum=0; const all=[]; for(let i=0;i<e.n;i++) all.push(sum+=K.delta[o+i]);
+  const panel=(k,title,value,unit,least=0)=>{const [top,bottom]=N(k); let a=Infinity,z=-Infinity; for(let i=from;i<to;i++){const v=value(i);if(v===null)continue;a=Math.min(a,v);z=Math.max(z,v)} if(z<a) return; const d=Math.max((z-a)*.1,(least*z-z+a)/2)||1; a-=d; z+=d; // at least this share of the value from bottom to top
+    const yy=v=>bottom-(v-a)/(z-a)*(bottom-top), pts=[]; for(let i=from;i<to;i++){const v=value(i);if(v!==null)pts.push([x(i+1),yy(v)])} line(g,pts,SOFT,1.8);
+    say(g,title,small?16:Math.max(16,w*.02),top-12,{color:SOFT}); g.restore(); ticks(a,z,2).slice(0,3).forEach(v=>{level(yy(v),0,W,LINE,1);say(g,commas(v/unit),W+7,yy(v),{color:SOFT})}); g.save(); only(P[1]+20,u)};
+  panel(0,small?'CVD, $M':'CVD: market buys minus market sells, in $M',i=>all[i]-all[from],1e3);
+  if(interest) panel(1,small?'Open interest, $M':'Open interest, in $M',i=>K.interest[o+i]||null,1e2,.004);
+
+  only(0,u); const row=(t,i)=>t.s>0?y(K.low[o+i]/10)+13:y(K.high[o+i]/10)-13;
+  for(const t of match) if(t!==e&&t.v===e.v&&t.t>=K.start[o]&&t.t<=K.time[o+e.n-1]){const p=place(e,t.t),i=Math.min(e.n-1,Math.floor(p-1e-6)); if(p<v0||p>v1)continue; arrow(g,x(p),row(t,i),t.s,6,t);marks.push({x:x(p),y:row(t,i),e:t})}
+  const i=Math.min(e.n-1,Math.max(0,Math.floor(E.fill-1e-6))); arrow(g,x(E.fill),row(e,i),e.s,9,e);
+  tags(labels,P,W,words()); g.restore(); if(hover) crosshair(e,x,u);
+}
+/** Level names at the right edge. Equal ones are joined, close ones move apart. */
+function tags(labels,[top,bottom],W,busy){
+  labels.sort((a,b)=>a.y-b.y); const out=[];
+  for(const l of labels){const o=out.at(-1); if(o&&l.y-o.y<3){o.text+=' · '+l.text;if(l.strong){o.strong=true;o.color=INK}} else out.push({...l})}
+  const taken=[]; // each name goes just above its line, or to the nearest place that is still free
+  for(const l of out){const weight=l.strong?600:400; g.font=font(13,weight); const from=W-8-g.measureText(l.text).width, best=l.y-8;
+    const free=t=>t>=top-30&&t<=bottom+6&&taken.every(b=>Math.abs(b-t)>=15)&&busy.every(([a,z,b])=>from>=z+4||W-8<=a||Math.abs(b-t)>=15);
+    let t=best; for(let d=1;!free(t)&&d<bottom-top;d++) t=free(best+d)?best+d:best-d;
+    taken.push(t); say(g,l.text,W-8,t,{align:'right',color:l.color,weight})}
+}
+/** Stop, targets and what happened, from the entry to the exit. */
+function box(e,E,x,y,W){
+  const a=x(E.fill), z=Math.max(x(E.out),a+2), far=Math.max(z,a+Math.min(150,12*plot.slot)), h=E.half===null?null:x(E.half), busy=[];
+  const fill=(p,r,color,s,t)=>{g.globalAlpha=.17;g.fillStyle=color;g.fillRect(s,Math.min(y(p),y(r)),Math.max(1.5,t-s),Math.abs(y(p)-y(r)));g.globalAlpha=1};
+  if(e.stop!==null){fill(e.p,e.stop,LOSS,a,h??z);level(y(e.stop),a,h??far,LOSS,2)}
+  const goal=e.target??e.half; if(goal!==null) fill(e.p,goal,WIN,a,z); else fill(e.p,e.xp,tone(e),a,z);
+  level(y(e.p),a,far,INK,1); if(e.half!==null) level(y(e.half),a,far,WIN,1,[5,4]); if(e.target!==null) level(y(e.target),a,far,WIN,2); if(h!==null) level(y(e.p),h,z,LOSS,2);
+  const dot=(i,p,color)=>{g.beginPath();g.arc(x(i),y(p),5.5,0,7);g.fillStyle=BG;g.fill();g.beginPath();g.arc(x(i),y(p),3.8,0,7);g.fillStyle=color;g.fill()};
+  if(h!==null) dot(E.half,e.half,WIN); if(E.out<e.n) dot(E.out,e.xp,tone(e));
+  const room=far+66<W, put=(p,text,end=far)=>{const py=y(p);if(p===null||py<plot.P[0]-20||py>plot.P[1]+14)return;const px=room?end+7:a+6,ty=room?py:py-9;if(busy.some(([s,t,b])=>px<t&&Math.abs(b-ty)<13))return;say(g,text,px,ty);busy.push([px,px+g.measureText(text).width,ty])};
+  return()=>{put(e.p,'Entry');put(e.stop,'Stop',h??far);put(e.target,e.half===null?'Target':'Target 2');put(e.half,'Target 1');return busy};
+}
+function timeAxis(e,x,W,h,foot,from,to){
+  const n=(v1-v0)/W*(W<420?84:104), step=[1,2,5,10,20,25,50,100,200].find(k=>k>=n)||500, long=K.time[e.a+e.n-1]-K.time[e.a]>864000*8, short=!long&&K.time[e.a+Math.min(e.n-1,to-1)]-K.time[e.a+from]<36000; let last=-1e9;
+  const put=(i,text,strong)=>{const a=x(i);if(a<30||a>W-32||a-last<64)return;last=a;g.strokeStyle=LINE;g.lineWidth=1;g.beginPath();g.moveTo(Math.round(a)+.5,plot.P[0]-8);g.lineTo(Math.round(a)+.5,h-foot);g.stroke();say(g,text,a,h-foot/2,{align:'center',color:strong?INK:SOFT})};
+  const days=[]; if(!long) for(let i=Math.max(from,1);i<to;i++){const d=j=>Math.floor((D.zero/100+K.start[e.a+j])/864000);if(d(i)!==d(i-1))days.push([i,dm(at(K.start[e.a+i])),true])}
+  const all=[...days]; for(let i=Math.ceil(from/step)*step;i<to;i+=step) if(!days.some(d=>Math.abs(x(d[0])-x(i))<64)) all.push([i,(long?dm:short?hms:hm)(at(K.start[e.a+i])),false]);
+  all.sort((a,b)=>a[0]-b[0]).forEach(t=>put(...t));
+}
+function heading(){const [a,s]=$('head').children; a.textContent=sel?`${dmy(at(sel.t))}, ${hm(at(sel.t))} UTC`:''; s.textContent=sel?`${SIDE(sel)}, ${HOW[sel.how].toLowerCase()}, ${money(sel.net)}`:'No trade fits these filters.'}
+const near=(a,b,r=18)=>marks.map(m=>[Math.hypot(m.x-a,m.y-b),m]).filter(m=>m[0]<r).sort((a,b)=>a[0]-b[0])[0]?.[1];
+function crosshair(e,x,bottom){
+  const tip=$('tip'), i=Math.floor(v0+hover.x/plot.slot), o=e.a+i; if(i<0||i>=e.n){tip.hidden=true;return}
+  const cx=x(i+.5); g.globalAlpha=.6; line(g,[[cx,plot.P[0]-8],[cx,bottom]],SOFT,1); if(hover.y>plot.P[0]-10&&hover.y<plot.P[1]+10) line(g,[[0,hover.y],[plot.W,hover.y]],SOFT,1); g.globalAlpha=1;
+  const m=near(hover.x,hover.y), delta=K.delta[o]; tip.replaceChildren(); if(m) tip.append(el('b',{textContent:`${SIDE(m.e)}, ${HOW[m.e.how].toLowerCase()}: ${money(m.e.net)}`}));
+  for(const [k,v] of [[`${dm(at(K.time[o]))}, ${hms(at(K.time[o]))}`,'took '+took(K.time[o]-K.start[o])],['Open',usd(K.open[o]/10)],['High',usd(K.high[o]/10)],['Low',usd(K.low[o]/10)],['Close',usd(K.close[o]/10)],['Buys minus sells',`${delta<0?'−':'+'}$${Math.abs(delta/1e3).toLocaleString('en-US',{maximumFractionDigits:2})}M`],...(K.interest[o]?[['Open interest',`$${Math.round(K.interest[o]/100).toLocaleString('en-US')}M`]]:[])])
+    tip.append(el('div',{},k,el('b',{textContent:v})));
+  tip.hidden=false; const r=hover.x+tip.offsetWidth+20>plot.W; tip.style.left=Math.max(4,hover.x+(r?-tip.offsetWidth-16:16))+'px'; tip.style.top=Math.max(6,Math.min(hover.y-20,cv.clientHeight-tip.offsetHeight-8))+'px';
+}
+
+// ---------------------------------------------------------------- all results added up
+const whole=()=>{const v=D.variants[F.which];return v.shown===v.count}, filtered=()=>F.side!==''||F.how!==''||F.year!=='';
+function added(){ // [time, sum after it] for the chosen trades, or for all of the variant if only some are on the page
+  const v=D.variants[F.which]; if(!whole()&&!filtered()) return v.curve.map(([t,s])=>[(t-D.zero)/100,s]);
+  let s=0; return match.slice().sort((a,b)=>a.x-b.x).map(e=>[e.x,s+=e.net]);
+}
+let span=[0,1], points=[];
+function curve(){
+  const [w,h]=fit(ov,q), W=w-AXIS(w), mine=T.filter(e=>e.v===+F.which); if(!mine.length) return; points=added(); const c=D.variants[F.which].curve;
+  span=[(c[0][0]-D.zero)/100,(c.at(-1)[0]-D.zero)/100]; const x=t=>6+(t-span[0])/(span[1]-span[0]||1)*(W-12); let lo=0,hi=0; for(const [,s] of points){lo=Math.min(lo,s);hi=Math.max(hi,s)} const y=v=>h-42-(v-lo)/(hi-lo||1)*(h-58);
+  for(let a=at(span[0]).getUTCFullYear()+1;a<=at(span[1]).getUTCFullYear();a++){const px=x((Date.UTC(a,0,1)-D.zero)/100);q.fillStyle=LINE;q.fillRect(Math.round(px),0,1,h-22);say(q,String(a),px,h-11,{align:'center',color:SOFT})}
+  for(const v of ticks(lo,hi,3)){const py=Math.round(y(v))+.5;line(q,[[0,py],[W,py]],v?LINE:DOWN,1);say(q,(v<0?'−':v>0?'+':'')+'$'+(Math.abs(v)>=1e4?`${(Math.abs(v)/1e3).toLocaleString('en-US')}k`:Math.abs(v).toLocaleString('en-US')),W+7,py,{color:SOFT})}
+  if(points.length) line(q,[[x(span[0]),y(0)],...points.map(([t,s])=>[x(t),y(s)])],INK,1.8);
+  for(const e of match){q.fillStyle=tone(e);q.globalAlpha=.8;q.fillRect(x(e.t)-.7,h-34,1.4,8)} q.globalAlpha=1;
+  if(sel){const px=x(sel.t);line(q,[[px,0],[px,h-24]],INK,1.2);arrow(q,px,h-30,sel.s,6,sel)}
+}
+function lead(){
+  const v=D.variants[F.which], n=match.length, p=$('lead'); if(!n){p.textContent='No trade fits these filters.';return}
+  const won=match.filter(e=>e.net>0).length, mean=match.reduce((s,e)=>s+e.net,0)/n; let s=0,top=0,fall=0; for(const [,sum] of added()){s=sum;top=Math.max(top,sum);fall=Math.max(fall,top-sum)}
+  p.replaceChildren(el('b',{textContent:many(n,'trade')}),whole()?'':` of ${v.count.toLocaleString('en-US')}, picked at random`,`, ${Math.round(100*won/n)} % won. `,el('b',{textContent:`${money(mean)} per trade`}),' after costs. ',
+    ...(whole()||filtered()?[`Added up with $10,000 in every trade: `]:[`All ${v.count.toLocaleString('en-US')} make ${money(v.net)} per trade, added up with $10,000 in each: `]),el('b',{textContent:money(s)}),`, deepest fall ${usd(Math.round(fall))}`,s>0&&v.calmar&&!filtered()?`, Calmar ratio ${v.calmar.toFixed(1)}.`:'.');
+}
+
+// ---------------------------------------------------------------- moving around
+function view(a,z){const s=Math.min(Math.max(z-a,10),sel.n+20), c=Math.max(0,Math.min(sel.n,(a+z)/2)); v0=c-s/2; v1=c+s/2; draw()}
+const zoom=(f,px=plot.W/2)=>{if(!sel)return;const i=v0+px/plot.W*(v1-v0),s=Math.min(Math.max((v1-v0)*f,10),sel.n+20),k=px/plot.W;view(i-s*k,i-s*k+s)};
+function centre(){
+  if(!sel||!K){draw();return} const E=place(sel,sel.t),X=place(sel,sel.x),W=cv.clientWidth,most=Math.max(44,W/(W<620?3.9:4.5)),least=Math.min(most,W<620?44:80); let a=E-30,z=X+10;
+  if(z-a<least){const m=least-(z-a);a-=m*.55;z+=m*.45} if(z-a>most){const k=Math.min(30,most*.4);a=E-k;z=a+Math.max(most,Math.min(X-a+8,W/2.4))} view(a,z);
+}
+function select(e,move=true){sel=e;if(move){hover=null;$('tip').hidden=true}panel();list();centre()}
+function go(d){const i=match.indexOf(sel);if(match[i+d])select(match[i+d])}
+const down=new Map(); let moved=0; const pos=(e,c=cv)=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);down.set(e.pointerId,pos(e));moved=0});
+cv.addEventListener('pointermove',e=>{
+  if(!sel) return; const p=pos(e), o=down.get(e.pointerId); if(!o){hover=p.x<plot.W?p:null;if(!hover)$('tip').hidden=true;draw();return}
+  if(down.size===2){const [a,b]=[...down.values()],d=Math.abs(a.x-b.x);down.set(e.pointerId,p);const [c,f]=[...down.values()],n=Math.abs(c.x-f.x);moved=99;if(d>8&&n>8)zoom(d/n,(c.x+f.x)/2);return}
+  moved+=Math.abs(p.x-o.x);down.set(e.pointerId,p);if(moved>4){hover=null;$('tip').hidden=true;const d=(o.x-p.x)/plot.slot;view(v0+d,v1+d)}
+});
+const lift=e=>{if(!down.delete(e.pointerId)||e.type!=='pointerup'||moved>4||!sel)return;const p=pos(e),m=near(p.x,p.y,26),again=e.pointerType==='touch'&&hover&&Math.floor(v0+hover.x/plot.slot)===Math.floor(v0+p.x/plot.slot);hover=p.x<plot.W&&!again?p:null;if(!hover)$('tip').hidden=true;if(m)select(m.e);else draw()};
+cv.addEventListener('pointerup',lift); cv.addEventListener('pointercancel',lift);
+cv.addEventListener('pointerleave',e=>{if(!down.size&&e.pointerType!=='touch'){hover=null;$('tip').hidden=true;draw()}});
+cv.addEventListener('wheel',e=>{const side=Math.abs(e.deltaX)>Math.abs(e.deltaY);if(!sel||!side&&!e.ctrlKey&&!e.metaKey&&document.activeElement!==cv)return;e.preventDefault();if(side){const d=e.deltaX/plot.slot;view(v0+d,v1+d)}else zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*(e.ctrlKey?.012:.004)),pos(e).x)},{passive:false});
+cv.addEventListener('keydown',e=>{const f={ArrowLeft:()=>go(-1),ArrowRight:()=>go(1),'+':()=>zoom(.6),'=':()=>zoom(.6),'-':()=>zoom(1.7),'0':centre}[e.key];if(f){e.preventDefault();f()}});
+let drag=false; const jump=e=>{const t=span[0]+(pos(e,ov).x-6)/(ov.clientWidth-AXIS(ov.clientWidth)-12)*(span[1]-span[0]);let best=null;for(const m of match)if(!best||Math.abs(m.t-t)<Math.abs(best.t-t))best=m;if(best&&best!==sel)select(best)};
+ov.addEventListener('pointerdown',e=>{drag=true;ov.setPointerCapture(e.pointerId);jump(e)}); ov.addEventListener('pointermove',e=>{if(drag)jump(e)}); for(const t of ['pointerup','pointercancel']) ov.addEventListener(t,()=>drag=false);
+$('prev').onclick=()=>go(-1); $('next').onclick=()=>go(1); $('less').onclick=()=>zoom(1.7); $('more').onclick=()=>zoom(.6); $('back').onclick=centre;
+
+// ---------------------------------------------------------------- everything around the chart
+const NS='http://www.w3.org/2000/svg', svg=(w,h,tag,a)=>{const v=document.createElementNS(NS,'svg'),s=document.createElementNS(NS,tag);for(const [k,x] of Object.entries({width:w,height:h,viewBox:`0 0 ${w} ${h}`,'aria-hidden':'true'}))v.setAttribute(k,x);for(const k in a)s.setAttribute(k,a[k]);v.append(s);return v};
+const icon=(side,won)=>svg(14,13,'path',{d:side>0?'M7 1.5L12.5 11.5H1.5Z':'M7 11.5L12.5 1.5H1.5Z',fill:won?WIN:'none',stroke:won?WIN:LOSS,'stroke-width':1.6,'stroke-linejoin':'round'});
+const stroke=(color,dash)=>svg(24,12,'line',{x1:0,y1:6,x2:24,y2:6,stroke:color,'stroke-width':2,'stroke-dasharray':dash||'none'});
+const option=(v,t)=>el('option',{value:v,textContent:t});
+function panel(){
+  const e=sel, i=match.indexOf(e); $('prev').disabled=i<=0; $('next').disabled=i<0||i===match.length-1; if(!e){$('panel').replaceChildren(el('div',{},el('h2',{textContent:'No trade'}),el('p',{textContent:'No trade fits these filters. Choose others.'})));return}
+  const orders=[['Target'+(e.half===null?'':' 2'),e.target],['Target 1, half',e.half],['Entry',e.p],['Stop',e.stop]].filter(o=>o[1]!==null).sort((a,b)=>b[1]-a[1]), facts=D.facts[e.v];
+  $('panel').replaceChildren(
+    el('div',{},el('h2',{textContent:`${SIDE(e)} at ${usd(e.p)}`}),el('p',{textContent:`${dmy(at(e.t))}, ${hms(at(e.t))} UTC. Trade ${(i+1).toLocaleString('en-US')} of ${match.length.toLocaleString('en-US')}.`}),el('div',{className:'big',textContent:money(e.net)}),
+      el('p',{textContent:`${HOW[e.how]} at ${usd(e.xp)} after ${took(e.x-e.t)}. Result on $10,000, after fees and funding.`}),el('h3',{textContent:'Orders'}),
+      el('table',{},...orders.map(([n,p])=>el('tr',{},el('td',{textContent:n}),el('td',{textContent:usd(p)}),el('td',{textContent:n==='Entry'?'':part(p,e)+' away'}))))),
+    el('div',{},...(facts.length?[el('h3',{textContent:'Known at the entry (usual value)'}),el('table',{},...facts.map(([n,usual],k)=>el('tr',{},el('td',{textContent:n}),el('td',{textContent:plain(e.facts[k])}),el('td',{textContent:`(${plain(usual)})`}))))]:[])));
+  cv.setAttribute('aria-label',`Candles around ${dmy(at(e.t))}, ${hm(at(e.t))} UTC. ${SIDE(e)}, ${HOW[e.how]}, ${money(e.net)} after costs. Arrow keys go to the next trade.`);
+}
+const row=e=>({'Time (UTC)':`${dmy(at(e.t))}, ${hms(at(e.t))}`,'Side':SIDE(e),'Entry':usd(e.p),'Stop distance':e.stop===null?'none':part(e.stop,e),'Time in the trade':took(e.x-e.t),'How it ended':HOW[e.how],'After costs':money(e.net)});
+function list(){
+  const i=Math.max(0,match.indexOf(sel)), a=Math.max(0,Math.min(i-20,match.length-60)), rows=match.slice(a,a+60), right=new Set([2,3,4,6]);
+  $('listed').textContent=match.length?`${match.length>60?`Trades ${a+1} to ${a+rows.length} of ${match.length.toLocaleString('en-US')}, around the chosen one. `:''}Choose a time to see that trade in the chart.`:'No trade fits these filters.';
+  $('list').replaceChildren(...(rows.length?[el('tr',{},...Object.keys(row(rows[0])).map((h,k)=>el('th',{textContent:h,scope:'col',className:right.has(k)?'n':''})))]:[]),...rows.map(e=>el('tr',{className:e===sel?'now':''},...Object.values(row(e)).map((v,k)=>
+    k===0?el('td',{},el('button',{textContent:v,onclick(){select(e);$('stage').scrollIntoView({block:'start'})}})):k===5?el('td',{},icon(e.s,e.net>0),v):el('td',{textContent:v,className:right.has(k)?'n':''})))));
+}
+addEventListener('claude:export',e=>e.detail.setRows('#list',match.map(row)));
+function verdict(){
+  const v=D.variants[F.which], words={dead:'Dead.','not proven':'Not proven.',candidate:'Candidate.'}[v.verdict];
+  $('verdict').replaceChildren(...(words?[el('b',{textContent:words}),' '+v.reason]:[el('b',{textContent:'Not judged yet.'}),' The check hasn’t run for this version of the idea.']));
+  $('notes').textContent=(whole()?`All ${v.count.toLocaleString('en-US')} trades are on this page. `:`${v.shown.toLocaleString('en-US')} of ${v.count.toLocaleString('en-US')} trades, picked at random. `)+[...v.notes,D.exit].join(' ');
+}
+function refilter(){match=T.filter(fits).sort((a,b)=>a.t-b.t);lead();verdict();const e=sel&&fits(sel)?sel:match.find(e=>!sel||e.t>=sel.t)??match.at(-1)??null;select(e)}
+function controls(){
+  $('question').textContent=D.question; $('versions').hidden=!D.variants[0].name; $('which').append(...D.variants.map((v,i)=>option(i,`${v.name} (${v.count.toLocaleString('en-US')})`)));
+  $('side').append(option('','Long and short'),option(1,'Long'),option(-1,'Short')); const kinds=[...new Set(T.map(e=>e.how))].sort();
+  $('how').append(option('','All'),option('won','Won'),option('lost','Lost'),...kinds.map(k=>option(k,HOW[k]))); $('year').append(option('','All years'),...[...new Set(T.map(year))].sort().map(y=>option(y,y)));
+  for(const k of ['which','side','how','year']) $(k).onchange=()=>{F[k]=$(k).value;refilter()};
+  $('shown').append(el('span',{},icon(1,true),'Won'),el('span',{},icon(1,false),'Lost'),...[['price','Opens, highs, lows',stroke(SOFT,'2 4')],['volume','Value area and POC',stroke(VOLUME,'6 4')],['vwap','VWAP',stroke(VOLUME)]].filter(([k])=>!(D.candles==='4h'||D.candles==='1D')||k==='price')
+    .map(([k,name,i])=>{const b=el('button',{onclick(){S[k]=!S[k];b.setAttribute('aria-pressed',S[k]);draw()}},i,name);b.setAttribute('aria-pressed',true);return b}));
+  const size=D.candles.includes('x')?`Trend-reversal candles: $${D.candles.split('x')[0]} on, $${D.candles.split('x')[1]} back`:`Candles of ${{'1min':'1 minute','5min':'5 minutes','15min':'15 minutes','1h':'1 hour','4h':'4 hours','1D':'1 day'}[D.candles]??D.candles}`;
+  $('shows').textContent=`${size}. The levels are those known at the entry: p = previous, d, w, m = day, week, month. VWAP comes from minute candles. CVD starts at zero at the left edge.`;
+}
+const ro=new ResizeObserver(()=>centre()); controls(); refilter(); ro.observe($('stage'));
+unpack().then(centre).catch(()=>{$('head').children[1].textContent='The candles could not be read. Open the page in a newer browser.'});
+document.fonts?.ready.then(()=>draw());
+window.page={D,F,T,select,get state(){return{sel,match,v0,v1,K,marks,plot}}}; // for checks in the console
+}
+</script>
+</body>
+</html>

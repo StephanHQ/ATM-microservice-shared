@@ -1,0 +1,8 @@
+trade_id,entry_ts_ms,exit_ts_ms,bars_in_trade,exit_type,tp1_hit,tp2_hit,mae_pct,mae_bars,mfe_pct,mfe_bars,pnl_pct,pnl_usd,run_id,strategy,strategy_version,engine_version
+1,1722548520099,1722548640289,0,SL,0,0,0.000000,0,0.000000,0,-0.034642,-0.1448,adhoc-20260717-122146-range_sfp_1m,range_trading,unrecorded,0.56.0
+2,1722548940398,1722550200513,0,SL,0,0,0.000000,0,0.000000,0,-0.291747,-0.4025,adhoc-20260717-122146-range_sfp_1m,range_trading,unrecorded,0.56.0
+3,1722550621261,1722551160443,0,SL,0,0,0.000000,0,0.000000,0,-0.305395,-0.4165,adhoc-20260717-122146-range_sfp_1m,range_trading,unrecorded,0.56.0
+4,1722633360542,1722633960664,0,SL,0,0,0.000000,0,0.000000,0,-0.425701,-0.5334,adhoc-20260717-122146-range_sfp_1m,range_trading,unrecorded,0.56.0
+5,1722646740498,1722647100521,0,SL,0,0,0.000000,0,0.000000,0,-0.288658,-0.3970,adhoc-20260717-122146-range_sfp_1m,range_trading,unrecorded,0.56.0
+6,1722647220096,1722647460101,0,SL,0,0,0.000000,0,0.000000,0,-0.464187,-0.5715,adhoc-20260717-122146-range_sfp_1m,range_trading,unrecorded,0.56.0
+7,1722702480089,1722710040494,0,SL,0,0,0.000000,0,0.000000,0,-0.806137,-0.9091,adhoc-20260717-122146-range_sfp_1m,range_trading,unrecorded,0.56.0

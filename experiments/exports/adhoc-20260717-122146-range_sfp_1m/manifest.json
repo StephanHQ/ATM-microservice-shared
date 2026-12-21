@@ -1,0 +1,33 @@
+{
+  "run_id": "adhoc-20260717-122146-range_sfp_1m",
+  "strategy": "range_trading",
+  "label": "range_sfp_1m",
+  "strategy_version": "unrecorded",
+  "engine_version": "0.56.0",
+  "instrument": "BTCUSD-INVERSE.BYBIT",
+  "bars": "1-MINUTE",
+  "period_start": "2024-08-01",
+  "period_end": "2024-08-14",
+  "started_at": null,
+  "finished_at": "2026-07-17T12:21:46Z",
+  "stats": {
+    "total_pnl_usd": -3.3748,
+    "round_trips": 7,
+    "max_dd_usd": 3.3748,
+    "max_dd_pct": 5.4e-05,
+    "calmar": -28.075418
+  },
+  "files": [
+    "range_sfp_1m_2024-08-01_2024-08-14.csv",
+    "equity_range_sfp_1m_2024-08-01_2024-08-14.csv",
+    "trade_entries_range_sfp_1m_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_exits_range_sfp_1m_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_partial_exits_range_sfp_1m_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv",
+    "trade_stats_by_label_range_sfp_1m_BTCUSD-INVERSE_BYBIT_2024-08-01_2024-08-14.csv"
+  ],
+  "problems": [],
+  "config_path": null,
+  "config": null,
+  "note": "Commit 6aa628c was checked out, with unknown edits",
+  "labelled_afterwards": "2026-12-19"
+}

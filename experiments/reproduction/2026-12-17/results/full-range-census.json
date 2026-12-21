@@ -1,0 +1,16 @@
+{
+  "sweeps": 82478,
+  "sides": {
+    "short": 47948,
+    "long": 34530
+  },
+  "arms": {
+    "limbo": 28924,
+    "broke": 38686,
+    "reclaimed": 14868
+  },
+  "episodes_with_sweeps": 2105,
+  "episodes_with_sweeps_of_levels_held_at_bar_open": 2103,
+  "has_150_prior_held_sweep_episodes": true,
+  "can_reach_500_sweep_episodes_per_cell": true
+}

@@ -1,0 +1,32 @@
+{
+  "run_id": "run014",
+  "strategy": "cctr",
+  "label": "cctr_tr44x26",
+  "strategy_version": "2026-05-19-252f7f9-dirty",
+  "engine_version": "0.56.0",
+  "git_sha": "252f7f9",
+  "git_dirty": true,
+  "config_path": "experiments/configs/run014.toml",
+  "started_at": "2026-05-19T20:26:40Z",
+  "asset": "BTCUSD-INVERSE.BYBIT",
+  "period_start": "2019-10-01",
+  "period_end": "2026-04-30",
+  "pid": 37667,
+  "log_path": "/tmp/btc_2y_backtest/run014.log",
+  "state": "done",
+  "note": "Option A Hour+ATR filter FULL 6.5y",
+  "stats": {
+    "total_pnl_usd": 1378639.1965,
+    "avg_winner_usd": 445.6936,
+    "avg_loser_usd": -746.0481,
+    "expectancy_usd": 26.0691,
+    "round_trips": 52884,
+    "max_dd_usd": 98912.0222,
+    "max_dd_pct": 0.45799999999999996,
+    "cagr": 0.5989,
+    "calmar": 1.3076,
+    "mark_sl_exits": 24760,
+    "liquidations": 0
+  },
+  "archive_dir": "experiments/exports/run014"
+}

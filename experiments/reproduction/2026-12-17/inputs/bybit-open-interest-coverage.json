@@ -1,0 +1,41 @@
+{
+  "endpoint": "https://api.bybit.com/v5/market/open-interest",
+  "interval": "5min",
+  "probes": [
+    {
+      "probe": "baseline_start",
+      "start_utc": "2019-10-01T00:00:00",
+      "stop_exclusive_utc": "2019-10-02T00:00:00",
+      "records": 0,
+      "timestamps_utc": []
+    },
+    {
+      "probe": "pre_boundary",
+      "start_utc": "2019-10-01T00:00:00",
+      "stop_exclusive_utc": "2020-08-03T07:10:00",
+      "records": 0,
+      "timestamps_utc": []
+    },
+    {
+      "probe": "boundary",
+      "start_utc": "2020-08-03T07:00:00",
+      "stop_exclusive_utc": "2020-08-03T07:20:00",
+      "records": 2,
+      "timestamps_utc": [
+        "2020-08-03T07:10:00+00:00",
+        "2020-08-03T07:15:00+00:00"
+      ]
+    },
+    {
+      "probe": "range_sanity_window",
+      "start_utc": "2024-08-01T00:00:00",
+      "stop_exclusive_utc": "2024-08-01T00:15:00",
+      "records": 3,
+      "timestamps_utc": [
+        "2024-08-01T00:00:00+00:00",
+        "2024-08-01T00:05:00+00:00",
+        "2024-08-01T00:10:00+00:00"
+      ]
+    }
+  ]
+}

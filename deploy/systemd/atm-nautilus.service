@@ -1,0 +1,61 @@
+[Unit]
+Description=ATM Nautilus live trading service
+Documentation=https://github.com/StephanHQ/ATM-microservice-shared
+After=network-online.target redis.service
+Wants=network-online.target
+Requires=redis.service
+
+[Service]
+Type=simple
+User=atm
+Group=atm
+WorkingDirectory=/opt/atm/services/nautilus_service
+
+# Binary built with: cargo build --release --bin nautilus_service
+ExecStart=/opt/atm/services/nautilus_service/target/release/nautilus_service \
+          --config /etc/atm/node.toml
+
+# Crash recovery: restart with a 5-minute backoff so a tight crash loop
+# (e.g., bad config, Bybit auth failure) doesn't burn through API rate
+# limits or flood logs. After 5 crashes in 1h, systemd gives up and the
+# unit goes to "failed" state — operator must investigate.
+Restart=always
+RestartSec=300
+StartLimitIntervalSec=3600
+StartLimitBurst=5
+
+# Secrets (BYBIT_API_KEY, BYBIT_API_SECRET, BYBIT_ACCOUNT_ID, REDIS_URL,
+# COLD_WALLET_API_KEY/SECRET — see deploy/systemd/secrets.env.example).
+# File must be readable by the 'atm' user only (chmod 600).
+EnvironmentFile=/etc/atm/secrets.env
+
+# Logging — split stdout (normal events) from stderr (errors). The
+# logrotate config in /etc/logrotate.d/atm-nautilus handles weekly
+# rotation + 30-day retention.
+StandardOutput=append:/var/log/atm/nautilus.log
+StandardError=append:/var/log/atm/nautilus.err
+
+# Resource limits. The process should never need more than ~4 GB RSS
+# (typical 1–2 GB during normal operation; the cache patches keep memory
+# bounded). The 32 GB hard cap is a runaway-protection ceiling.
+MemoryHigh=4G
+MemoryMax=32G
+TasksMax=512
+
+# Graceful shutdown: send SIGTERM, give the process 60s to flush state
+# to Redis and close orders cleanly, then SIGKILL.
+KillSignal=SIGTERM
+TimeoutStopSec=60
+
+# Run as an unprivileged user, prevent privilege escalation, and lock
+# down filesystem access to the paths the service actually needs. These
+# are defense-in-depth hardening flags — they don't replace API-key
+# security but they make a Bybit-credential-theft attacker's job harder.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/log/atm /opt/atm/services/nautilus_service/exports
+
+[Install]
+WantedBy=multi-user.target

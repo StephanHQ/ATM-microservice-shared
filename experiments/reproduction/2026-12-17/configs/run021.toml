@@ -1,0 +1,66 @@
+[instrument]
+instrument_id = "BTCUSD-INVERSE.BYBIT"
+product_type  = "inverse"
+
+[strategy]
+strategy_id   = "cctr"
+tick_trend    = 44.0
+tick_reversal = 26.0
+label         = "cctr_tr44x26"
+trade_size    = "100"
+risk_pct      = 0.01
+
+[strategy.params]
+zigzag_threshold = 5.0
+zigzag_depth     = 10
+sl_atr_mult      = 1.5
+
+[strategy.execution]
+algorithm          = "market"
+twap_slices        = 5
+twap_interval_secs = 6
+
+# ─── Walk-forward TRAIN half (H001) ──────────────────────────────
+# 5y 3m in-sample period. Test config covers 2025-01-01 → 2026-04-30.
+# Strict rule: NO parameter tuning between this run and the test run.
+[data]
+catalog_path        = "/Volumes/ATM_project/atm-btc-research/discovery-catalog"
+catalog_start_date  = "2019-10-01"
+start_date    = "2019-10-01"
+end_date      = "2025-01-01"
+model_funding = true
+chunk_days    = 7
+
+[output]
+redis_url = "redis://127.0.0.1:16380/0"
+csv_path  = "/Volumes/ATM_project/atm-btc-research/outputs/run021"
+
+[slippage]
+model        = "probabilistic"
+fixed_ticks  = 1
+prob_no_slip = 0.60
+prob_1_tick  = 0.30
+
+[latency]
+model            = "fixed"
+submit_to_ack_ms = 50
+ack_to_fill_ms   = 30
+jitter_mu        = 3.9
+jitter_sigma     = 0.6
+jitter_seed      = 12345
+
+[aggregator]
+session_kinds        = "DAILY,4H,RTH,GLOBEX"
+profile_interval_ms  = 30000
+price_tick           = 0.5
+
+[backtest]
+oms_type = "hedging"
+size_slippage_factor_per_100k = 0.5
+maintenance_margin_pct = 0.005
+liq_buffer_ticks       = 1.0
+
+[strategy.circuit_breaker]
+max_consecutive_losses = 10
+max_daily_loss_usd     = 100000
+max_trades_per_day     = 500
